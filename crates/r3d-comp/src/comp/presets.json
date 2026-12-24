@@ -1,0 +1,40 @@
+{
+	"glow": ["Soft light round bright places, like a lens", {"glow": ["glare", {"type": "bloom", "Threshold": 1.0, "Size": 0.55, "Strength": 0.7, "Image": "@in"}]}, "glow.Image"],
+	"fog_glow": ["A wide veil of light, like mist", {"fog": ["glare", {"type": "fog_glow", "Threshold": 0.8, "Size": 0.7, "Strength": 0.6, "Image": "@in"}]}, "fog.Image"],
+	"streaks": ["Rays round lights, like a filter with fine lines", {"star": ["glare", {"type": "streaks", "Threshold": 1.5, "Strength": 0.6, "Image": "@in"}]}, "star.Image"],
+	"anamorphic": ["Long level streaks of blue light", {"flare": ["glare", {"type": "streaks", "Streaks": 2, "Fade": 0.96, "Threshold": 1.5, "Strength": 0.7, "Tint": [0.45, 0.65, 1.0], "Image": "@in"}]}, "flare.Image"],
+	"lens_flare": ["Mirror pictures of lights inside a lens", {"ghosts": ["glare", {"type": "ghosts", "Threshold": 2.0, "Strength": 0.25, "Image": "@in"}]}, "ghosts.Image"],
+	"sun_beams": ["Beams that come from a point of the picture", {"beams": ["glare", {"type": "sun_beams", "Threshold": 1.0, "Sun X": 0.5, "Sun Y": 0.8, "Size": 0.5, "Image": "@in"}]}, "beams.Image"],
+	"vignette": ["Darker corners", {"corners": ["vignette", {"Image": "@in", "Amount": 0.5}]}, "corners.Image"],
+	"chromatic_aberration": ["Colours part towards the edges, like cheap glass", {"glass": ["lens_distortion", {"Image": "@in", "Dispersion": 0.02}]}, "glass.Image"],
+	"film_grain": ["Fine moving grain", {"grain": ["film_grain", {"Image": "@in", "Amount": 0.25}]}, "grain.Image"],
+	"sharpen": ["Clearer edges", {"edges": ["filter", {"type": "diamond_sharpen", "Image": "@in", "Fac": 0.35}]}, "edges.Image"],
+	"tilt_shift": ["Sharp only in a level band, like a model landscape", {
+		"band": ["box_mask", {"Width": 1.6, "Height": 0.3, "X": 0.5, "Y": 0.45}],
+		"soft": ["blur", {"Image": "@band.Mask", "X": 120, "Y": 120}],
+		"away": ["math", {"operation": "multiply_add", "A": "@soft.Image", "B": -1.0, "C": 1.0}],
+		"lens": ["blur", {"type": "disc", "Image": "@in", "X": 16.0, "Y": 16.0, "Size": "@away.Value"}]
+	}, "lens.Image"],
+	"letterbox": ["Black bars for a picture 2.39 times as wide as high", {
+		"bars": ["box_mask", {"Width": 1.0, "Height": 0.4184, "X": 0.5, "Y": 0.5}],
+		"cut": ["mix", {"blend": "multiply", "Fac": 1.0, "A": "@in", "B": "@bars.Mask"}]
+	}, "cut.Result"],
+	"teal_orange": ["Cool shadows and warm lights", {"tones": ["color_balance", {"method": "lift_gamma_gain", "Image": "@in", "Lift Color": [0.985, 1.0, 1.01], "Gamma Color": [1.0, 0.99, 0.97], "Gain Color": [1.12, 1.0, 0.86]}]}, "tones.Image"],
+	"black_and_white": ["Grey by brightness", {"grey": ["rgb_to_bw", {"Color": "@in"}]}, "grey.Val"],
+	"sepia": ["Old brown photograph", {"grey": ["rgb_to_bw", {"Color": "@in"}], "brown": ["mix", {"blend": "multiply", "Fac": 1.0, "A": "@grey.Val", "B": [1.12, 0.94, 0.7]}]}, "brown.Result"],
+	"bleach_bypass": ["Silver left in the film: hard and pale", {"pale": ["hue_saturation", {"Color": "@in", "Saturation": 0.45}], "silver": ["color_balance", {"method": "offset_power_slope", "Image": "@pale.Color", "Power Color": [1.3, 1.3, 1.3], "Slope Color": [1.5, 1.5, 1.45]}]}, "silver.Image"],
+	"film_look": ["Halation, soft lights, cool shadows, dark corners and grain", {
+		"halo": ["glare", {"type": "bloom", "Threshold": 1.2, "Size": 0.35, "Strength": 0.35, "Tint": [1.0, 0.45, 0.25], "Image": "@in"}],
+		"bloom": ["glare", {"type": "bloom", "Threshold": 0.8, "Size": 0.7, "Strength": 0.25, "Image": "@halo.Image"}],
+		"tones": ["color_balance", {"method": "lift_gamma_gain", "Image": "@bloom.Image", "Lift Color": [0.995, 1.0, 1.006], "Gain Color": [1.04, 1.0, 0.94]}],
+		"corners": ["vignette", {"Image": "@tones.Image", "Amount": 0.35}],
+		"grain": ["film_grain", {"Image": "@corners.Image", "Amount": 0.2}]
+	}, "grain.Image"],
+	"depth_of_field": ["Blur by distance, with the lens of the camera", {"lens": ["defocus", {"Image": "@in", "Depth": "@layers.Depth"}]}, "lens.Image"],
+	"motion_blur": ["Blur along the movement", {"move": ["vector_blur", {"Image": "@in", "Speed": "@layers.Vector", "Depth": "@layers.Depth"}]}, "move.Image"],
+	"mist": ["Fog by distance", {"fog": ["mix", {"blend": "mix", "Fac": "@layers.Mist", "A": "@in", "B": [0.6, 0.7, 0.8]}]}, "fog.Result"],
+	"denoise": ["Takes noise out", {"clean": ["denoise", {"Image": "@in"}]}, "clean.Image"],
+	"green_screen": ["Cuts a green screen out and takes its light off the edges", {"key": ["keying", {"Image": "@in", "Key Color": [0.05, 0.6, 0.1]}]}, "key.Image"],
+	"painting": ["Strokes of a brush", {"paint": ["kuwahara", {"type": "anisotropic", "Image": "@in", "Size": 9}]}, "paint.Image"],
+	"pixel_art": ["Large pixels, few steps of colour", {"blocks": ["pixelate", {"Image": "@in", "Size": 12}], "dark": ["gamma", {"Color": "@blocks.Image", "Gamma": 0.4545}], "steps": ["posterize", {"Image": "@dark.Color", "Steps": 8}], "light": ["gamma", {"Color": "@steps.Image", "Gamma": 2.2}]}, "light.Color"]
+}

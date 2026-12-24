@@ -1,0 +1,40 @@
+[package]
+name = "r3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+r3d-comp.workspace = true
+r3d-core.workspace = true
+r3d-eval.workspace = true
+r3d-render.workspace = true
+r3d-gpu.workspace = true
+r3d-mcp.workspace = true
+r3d-addon.workspace = true
+r3d-geom.workspace = true
+r3d-nodes.workspace = true
+r3d-geonodes.workspace = true
+r3d-track.workspace = true
+r3d-ui.workspace = true
+r3d-io.workspace = true
+r3d-rig.workspace = true
+r3d-paint.workspace = true
+r3d-sim.workspace = true
+r3d-2d.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+glam.workspace = true
+log.workspace = true
+mimalloc.workspace = true
+
+[dev-dependencies]
+egui.workspace = true
+image.workspace = true
+proc-macro2 = "1"
+syn = { version = "2", features = ["full"] }
+
+[lints]
+workspace = true

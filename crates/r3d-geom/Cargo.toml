@@ -1,0 +1,27 @@
+[package]
+name = "r3d-geom"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+anyhow.workspace = true
+clipper2-rust.workspace = true
+faer.workspace = true
+glam.workspace = true
+log.workspace = true
+manifold-rust.workspace = true
+meshopt.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+robust.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ttf-parser.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,29 @@
+[package]
+name = "r3d-track"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Films: points followed through them, the camera that took them, steady pictures, planes"
+
+[dependencies]
+r3d-2d.workspace = true
+r3d-comp.workspace = true
+r3d-core.workspace = true
+r3d-nodes.workspace = true
+r3d-video.workspace = true
+anyhow.workspace = true
+faer.workspace = true
+glam.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+r3d-eval.workspace = true
+r3d-paint.workspace = true
+
+[lints]
+workspace = true

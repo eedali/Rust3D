@@ -1,0 +1,31 @@
+[package]
+name = "r3d-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+r3d-geom.workspace = true
+r3d-anim.workspace = true
+r3d-eval.workspace = true
+anyhow.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+half.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rapier3d.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zstd.workspace = true
+
+[dev-dependencies]
+r3d-rig.workspace = true
+
+[lints]
+workspace = true

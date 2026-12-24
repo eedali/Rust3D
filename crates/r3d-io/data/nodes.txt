@@ -1,0 +1,381 @@
+# The nodes of .blend files in our words. Read by src/blend/map.rs; only what differs is listed.
+#
+#   Their node = our kind ; rule ; rule ...
+#   set p = q            our setting p is their setting q
+#   take p = Socket      our setting p is the value of their input (by identifier)
+#   fix p = word         our setting p is always this word (true = on, false = off)
+#   say p: a = b, c = d  words of our setting p: theirs = ours
+#   split Socket = X, Y  their vector is these numbers here
+#   by Name = 0.01       our input Name is theirs times this
+#   in Socket = Name     their input (by identifier) is our input Name
+#   out Socket = Name    the same for outputs
+#   skip q r s           settings of theirs without any effect on results
+#   none Socket          an input of theirs without any effect
+#   tell q/word = text   told in the notes when their setting q is this word
+#   tell >/Socket = text   told when somebody uses their output; </Socket: when their input is changed, </Socket:word when it is this word
+#
+# `Their node/word` is for one word of its data_type.
+#
+# A line that begins with `*` holds words that mean the same in all nodes.
+* boolean = bool, float_vector = vector, float_color = color, rgba = color, byte_color = color, quaternion = rotation, float4x4 = matrix, transform = matrix, float2 = vector, float4 = color, int8 = int, int16_2d = vector, int32_2d = vector, int_vector = vector, pointcloud = points, point_cloud = points, spline = curve, align = aligned, bézier = bezier, n-gons = ngons
+
+# ---- shaders
+ShaderNodeOutputMaterial = output_material ; set active = is_active_output
+ShaderNodeOutputWorld = output_world ; set active = is_active_output
+ShaderNodeOutputLight = output_light ; set active = is_active_output
+ShaderNodeOutputAOV = output_aov ; set name = aov_name
+ShaderNodeAddShader = add_shader ; in Shader = Shader 1 ; in Shader_001 = Shader 2
+ShaderNodeMixShader = mix_shader ; in Shader = Shader 1 ; in Shader_001 = Shader 2
+ShaderNodeAmbientOcclusion = ambient_occlusion ; skip samples
+ShaderNodeBevel = bevel ; skip samples
+ShaderNodeBsdfAnisotropic = bsdf_glossy ; fix fresnel = exact ; fix stretch = across
+ShaderNodeBsdfGlossy = bsdf_glossy ; fix fresnel = exact ; fix stretch = across
+ShaderNodeBsdfHair = bsdf_hair_principled ; in RoughnessU = Roughness ; in RoughnessV = Radial Roughness
+ShaderNodeSubsurfaceScattering = bsdf_subsurface ; out BSSRDF = BSDF
+ShaderNodeBsdfGlass = bsdf_glass ; fix reflection_color = color
+ShaderNodeRaycast = shader_raycast
+ShaderNodeUVAlongStroke = uv_along_stroke
+ShaderNodeFloatCurve = float_curve
+ShaderNodeRGBCurve = rgb_curves
+ShaderNodeVectorCurve = vector_curves
+ShaderNodeValToRGB = color_ramp
+ShaderNodeRGB = rgb
+ShaderNodeRGBToBW = rgb_to_bw
+ShaderNodeHairInfo = hair_info ; out Tangent Normal = Tangent
+ShaderNodeNewGeometry = geometry
+ShaderNodeLightPath = light_path ; tell >/Is Singular Ray = Is Singular Ray is always 0
+ShaderNodeEeveeSpecular = bsdf_specular
+ShaderNodeVectTransform = vector_transform ; set type = vector_type ; set from = convert_from ; set to = convert_to
+ShaderNodeMapRange = map_range ; set interpolation = interpolation_type
+ShaderNodeMapRange/float_vector = map_range_vector ; set interpolation = interpolation_type
+ShaderNodeMath = math ; set clamp = use_clamp ; say operation: trunc = truncate, fract = fraction ; in Value = A ; in Value_001 = B ; in Value_002 = C
+ShaderNodeVectorMath = vector_math ; say operation: cross_product = cross, dot_product = dot ; in Vector = A ; in Vector_001 = B ; in Vector_002 = C
+ShaderNodeVectorRotate = vector_rotate ; set type = rotation_type ; say type: x_axis = x, y_axis = y, z_axis = z, euler_xyz = euler
+ShaderNodeMix = mix ; set blend = blend_type ; say blend: burn = color_burn, dodge = color_dodge ; set clamp = clamp_result ; in Factor_Float = Fac ; skip factor_mode
+ShaderNodeMix/float = mix_float ; in Factor_Float = Fac ; skip blend_type clamp_result factor_mode
+ShaderNodeMix/vector = mix_vector ; in Factor_Float = Fac ; in Factor_Vector = Factor ; skip blend_type clamp_result
+ShaderNodeMix/rotation = mix_rotation ; in Factor_Float = Factor ; out Result_Rotation = Rotation ; skip blend_type clamp_result factor_mode
+ShaderNodeMixRGB = mix ; set blend = blend_type ; say blend: burn = color_burn, dodge = color_dodge ; set clamp = use_clamp ; in Color1 = A ; in Color2 = B ; out Color = Result
+ShaderNodeSeparateRGB = separate_color ; in Image = Color ; out R = Red ; out G = Green ; out B = Blue
+ShaderNodeCombineRGB = combine_color ; out Image = Color ; in R = Red ; in G = Green ; in B = Blue
+ShaderNodeNormalMap = normal_map ; say space: flipped_object = object, flipped_world = world ; skip convention
+ShaderNodeTangent = tangent ; set source = direction_type ; say source: uv_map = uv
+ShaderNodeTexGabor = tex_gabor ; set dimensions = gabor_type ; in Orientation 2D = Orientation ; in Orientation 3D = Direction
+ShaderNodeTexEnvironment = tex_environment ; say interpolation: smart = cubic
+ShaderNodeTexImage = tex_image ; set box_blend = projection_blend ; fix box_style = edges
+ShaderNodeTexIES = tex_ies ; set path = filepath ; set text = ies ; skip mode
+ShaderNodeTexNoise = tex_noise ; set type = noise_type ; say type: ridged_multifractal = ridged, hybrid_multifractal = hybrid, hetero_terrain = hetero
+ShaderNodeTexSky = tex_sky ; set model = sky_type ; set sun_disk = sun_disc ; set air = air_density ; set aerosol = aerosol_density ; set ozone = ozone_density ; say model: preetham = preetham, hosek_wilkie = hosek, single_scattering = single, multiple_scattering = multiple ; skip sun_direction ; tell sky_type/hosek_wilkie = Hosek / Wilkie is drawn as Preetham at the brightness of Hosek / Wilkie
+ShaderNodeTexVoronoi = tex_voronoi ; set metric = distance
+ShaderNodeTexWave = tex_wave ; set type = wave_type ; set profile = wave_profile ; say profile: sin = sine, tri = triangle ; skip bands_direction rings_direction
+ShaderNodeTexBrick = tex_brick ; in Color1 = Color 1 ; in Color2 = Color 2
+ShaderNodeTexChecker = tex_checker ; fix second_first = true ; in Color1 = Color 1 ; in Color2 = Color 2
+ShaderNodeTexMagic = tex_magic ; set depth = turbulence_depth
+ShaderNodeTexGradient = tex_gradient ; set type = gradient_type
+ShaderNodeUVMap = uv_map ; set name = uv_map
+ShaderNodeVertexColor = vertex_color ; set name = layer_name
+ShaderNodeAttribute = attribute ; set name = attribute_name ; set type = attribute_type
+ShaderNodeVolumePrincipled = volume_principled ; take density_attribute = Density Attribute ; take color_attribute = Color Attribute ; take temperature_attribute = Temperature Attribute
+ShaderNodeTexCoord = tex_coord
+ShaderNodeBsdfToon = bsdf_toon
+ShaderNodeBsdfPrincipled = bsdf_principled ; fix fresnel = exact ; fix sheen_model = microfiber ; fix film_base = conductor ; fix glass_color = in_and_out
+ShaderNodeBsdfSheen = bsdf_sheen ; set sheen_model = distribution
+ShaderNodeBsdfMetallic = bsdf_metallic ; fix fresnel = exact ; fix film_base = conductor ; say fresnel_type: physical_conductor = physical
+
+# ---- layout
+NodeGroupInput = group_input
+NodeGroupOutput = group_output ; skip is_active_output
+NodeReroute = reroute ; skip socket_idname
+NodeFrame = frame ; skip shrink label_size text
+NodeClosureInput = closure_input
+NodeClosureOutput = closure_output ; skip define_signature
+NodeImplicitConversion = implicit_conversion ; skip socket_idname
+
+# ---- values and text
+FunctionNodeInputBool = input_bool ; set value = boolean
+FunctionNodeInputInt = input_int ; set value = integer
+FunctionNodeInputVector = input_vector ; set value = vector ; skip vector_dimensions
+FunctionNodeInputIntVector = input_vector ; set value = vector ; skip vector_dimensions
+FunctionNodeInputColor = rgb ; set color = value
+FunctionNodeInputRotation = input_rotation ; set value = rotation_euler
+FunctionNodeInputString = input_string ; set value = string
+FunctionNodeInputSpecialCharacters = special_characters
+FunctionNodeBooleanMath = boolean_math ; say operation: nand = not_and, xnor = equal, xor = not_equal, nimply = subtract ; in Boolean = A ; in Boolean_001 = B
+FunctionNodeIntegerMath = integer_math ; in Value = A ; in Value_001 = B ; in Value_002 = C
+FunctionNodeCompare = compare
+FunctionNodeRandomValue = random_value
+FunctionNodeFloatToInt = float_to_integer ; set mode = rounding_mode ; say mode: ceiling = ceil
+FunctionNodeMatrixMultiply = multiply_matrices ; in Matrix = A ; in Matrix_001 = B
+FunctionNodeFindInString = find_in_string ; take mode = Mode
+FunctionNodeMatchString = match_string ; take operation = Operation
+FunctionNodeSetStringCase = set_string_case ; take case = Case
+GeometryNodeStringJoin = join_strings
+GeometryNodeInputActiveCamera = active_camera
+FunctionNodeAlignEulerToVector = align_rotation_to_vector
+FunctionNodeRotateEuler = rotate_euler ; set mode = rotation_type
+NodeEnableOutput = enable_output
+GeometryNodeImageTexture = tex_image ; take image = Image ; none Frame ; tell </Frame = films and numbered pictures stand still, the number of the frame has no effect
+GeometryNodeImageInfo = image_info
+GeometryNodeImportOBJ = import_obj
+GeometryNodeInputSceneTime = scene_time
+GeometryNodeInputCollection = input_collection ; set value = collection
+GeometryNodeInputImage = input_image ; set value = image
+GeometryNodeInputMaterial = input_material ; set value = material
+GeometryNodeInputObject = input_object ; set value = object
+GeometryNodeInputFont = input_font
+GeometryNodeObjectInfo = geo_object_info ; set space = transform_space
+GeometryNodeCollectionInfo = collection_info ; set space = transform_space
+GeometryNodeTool3DCursor = cursor_3d
+GeometryNodeToolSetSelection = set_selection
+GeometryNodeToolActiveElement = active_element
+GeometryNodeToolFaceSet = face_set
+GeometryNodeToolSetFaceSet = set_face_set
+GeometryNodeToolMousePosition = mouse_position
+GeometryNodeToolSelection = tool_selection ; out Selection = Selection
+GeometryNodeSwitch = switch ; set data_type = input_type
+GeometryNodeMenuSwitch = menu_switch
+GeometryNodeIndexSwitch = index_switch
+FunctionNodeFormatString = format_string
+GeometryNodeWarning = warning ; set type = warning_type
+
+# ---- attributes
+GeometryNodeAttributeDomainSize = domain_size
+GeometryNodeFieldMinAndMax = field_min_max
+GeometryNodeInputNamedAttribute = named_attribute
+GeometryNodeRemoveAttribute = remove_named_attribute ; take mode = Pattern Mode
+GeometryNodeRenameAttribute = rename_attribute ; take mode = Mode
+GeometryNodeTransferAttributes = transfer_attributes ; take mode = Pattern Mode
+GeometryNodeGetAttributeNames = get_attribute_names ; take filter_type = Filter Data Type ; take of = Data Type ; take filter_domain = Filter Domain ; take domain = Domain ; say of: 4d_vector = vector, 2d_vector = vector, 2d_16_bit_integer_vector = vector, 2d_integer_vector = vector, 8_bit_integer = int, 4x4_matrix = matrix, integer = int ; say domain: face_corner = corner, spline = curve
+GeometryNodeStoreNamedAttribute = store_named_attribute ; say data_type: float2 = vector2
+GeometryNodeCaptureAttribute = capture_attribute
+GeometryNodeRaycast = raycast ; take mapping = Interpolation
+
+# ---- curves
+GeometryNodeSetCurveHandlePositions = set_handle_positions ; set side = mode
+GeometryNodeCurveSetHandles = set_handle_type ; set side = mode
+GeometryNodeCurveSplineType = set_spline_type
+GeometryNodeCurveHandleTypeSelection = handle_type_selection ; set side = mode
+GeometryNodeCurvePrimitiveBezierSegment = bezier_segment
+GeometryNodeCurvePrimitiveCircle = curve_circle
+GeometryNodeCurvePrimitiveLine = curve_line
+GeometryNodeCurveQuadraticBezier = quadratic_bezier
+GeometryNodeCurvePrimitiveQuadrilateral = quadrilateral
+GeometryNodeInputCurveHandlePositions = handle_positions
+GeometryNodeInputTangent = curve_tangent
+GeometryNodeInputCurveTilt = curve_tilt
+GeometryNodeCurveEndpointSelection = endpoint_selection
+GeometryNodeInputSplineCyclic = spline_cyclic
+GeometryNodeInputSplineResolution = spline_resolution
+GeometryNodeFillCurve = fill_curve ; take mode = Mode ; take rule = Fill Rule
+GeometryNodeFilletCurve = fillet_curve ; take mode = Mode
+GeometryNodeResampleCurve = resample_curve ; take mode = Mode
+GeometryNodeSetCurveNormal = set_curve_normal ; take mode = Mode
+GeometryNodeStringToCurves = string_to_curves ; take font = Font ; take align = Align X ; take align_y = Align Y ; take pivot = Pivot Point ; take overflow = Overflow
+
+# ---- meshes
+GeometryNodeBoundBox = bounding_box
+GeometryNodeTransform = transform_geometry ; take mode = Mode
+GeometryNodeInputMeshEdgeAngle = edge_angle
+GeometryNodeInputMeshEdgeNeighbors = edge_neighbors
+GeometryNodeInputMeshEdgeVertices = edge_vertices
+GeometryNodeInputMeshFaceArea = face_area
+GeometryNodeMeshFaceSetBoundaries = face_group_boundaries
+GeometryNodeInputMeshFaceNeighbors = face_neighbors
+GeometryNodeInputMeshFaceIsPlanar = face_is_planar
+GeometryNodeInputMeshIsland = mesh_island
+GeometryNodeInputShortestEdgePaths = shortest_edge_paths
+GeometryNodeInputMeshVertexNeighbors = vertex_neighbors
+GeometryNodeMergeByDistance = merge_by_distance ; take mode = Mode
+GeometryNodeScaleElements = scale_elements ; take scale_mode = Scale Mode
+GeometryNodeSubdivisionSurface = subdivision_surface ; none Quality ; tell </UV Smooth:keep_corners_junctions = junctions of UV islands are smoothed as with Keep Corners ; tell </UV Smooth:keep_corners_junctions_concave = junctions and concave corners of UV islands are smoothed as with Keep Corners ; say uv_smooth: keep_corners = preserve_corners, keep_corners_junctions = preserve_corners, keep_corners_junctions_concave = preserve_corners, keep_boundaries = preserve_boundaries, all = smooth_all ; take uv_smooth = UV Smooth ; take boundary_smooth = Boundary Smooth ; say boundary_smooth: keep_corners = preserve_corners
+GeometryNodeTriangulate = triangulate ; take quad_method = Quad Method ; take ngon_method = N-gon Method
+GeometryNodeInstanceTransform = input_instance_transform
+GeometryNodeInputInstanceBounds = instance_bounds
+GeometryNodeGetGeometryComponent = get_geometry_component ; take type = Type
+GeometryNodeMeshBevel = mesh_bevel ; take affect = Affect Kind ; tell </Miter = the corners are always closed without a mitre of their own ; tell </Profile = the profile curve is not used, Shape rounds the bevel
+GeometryNodeMeshBoolean = mesh_boolean ; skip solver ; none Self Intersection ; none Hole Tolerant
+GeometryNodeSetMeshNormal = set_mesh_normal ; tell mode/tangent_space = the normals are kept as they are, they do not turn along when later nodes bend the mesh
+GeometryNodeDistributePointsOnFaces = distribute_points_on_faces ; skip use_legacy_normal
+GeometryNodeInputNormal = input_normal ; skip legacy_corner_normals
+GeometryNodeSampleUVSurface = sample_uv_surface ; in Source UV Map = Source UV Map
+GeometryNodeUVPackIslands = uv_pack_islands ; take method = Method
+GeometryNodeUVUnwrap = uv_unwrap ; take method = Method
+GeometryNodeUVTangent = uv_tangent ; take method = Method
+
+# ---- volumes
+GeometryNodeMeshToVolume = mesh_to_volume ; take resolution_mode = Resolution Mode
+GeometryNodePointsToVolume = points_to_volume ; take resolution_mode = Resolution Mode
+GeometryNodeVolumeToMesh = volume_to_mesh ; take resolution_mode = Resolution Mode ; tell </Adaptivity = flat parts are not made of larger faces
+GeometryNodeDistributePointsInVolume = distribute_points_in_volume ; take mode = Mode
+
+# ---- grids
+GeometryNodeInputVoxelIndex = voxel_index
+GeometryNodeSampleGrid = sample_grid ; take interpolation = Interpolation ; say interpolation: nearest_neighbor = nearest
+GeometryNodeGridAdvect = grid_advect ; take scheme = Integration Scheme ; take limiter = Limiter
+GeometryNodeGridPrune = grid_prune ; take mode = Mode
+GeometryNodeGridDilateAndErode = grid_dilate_and_erode ; take connectivity = Connectivity ; take tiles = Tiles
+GeometryNodeDistributePointsInGrid = distribute_points_in_grid ; say mode: density_random = random, density_grid = grid
+GeometryNodeStoreNamedGrid = store_named_grid ; say data_type: double = float, int64 = int, mask = bool, vector_float = vector, vector_double = vector, vector_int = vector
+GeometryNodeSampleSoundFrequencies = sample_sound_frequencies ; take fft_size = FFT Size ; take window = Window Function
+
+# ---- lists, bundles, closures
+GeometryNodeListGetItem = list_get_item ; set data_type = socket_type ; skip structure_type
+GeometryNodeFilterList = filter_list ; set data_type = socket_type
+GeometryNodeSortList = sort_list ; set data_type = socket_type
+NodeCombineBundle = combine_bundle ; skip define_signature
+NodeSeparateBundle = separate_bundle ; skip define_signature
+NodeEvaluateClosure = evaluate_closure ; skip define_signature
+NodeGetBundleItem = get_bundle_item ; set data_type = socket_type ; skip structure_type
+NodeStoreBundleItem = store_bundle_item ; set data_type = socket_type ; skip structure_type
+NodeGetNestedBundlePaths = get_nested_bundle_paths ; take mode = Mode ; take pattern = Pattern Mode ; take of = Data Type ; say of: integer = int
+
+# ---- zones
+GeometryNodeForeachGeometryElementInput = for_each_input
+GeometryNodeForeachGeometryElementOutput = for_each_output ; skip inspection_index
+GeometryNodeRepeatOutput = repeat_output ; skip inspection_index
+GeometryNodeSimulationOutput = simulation_output
+GeometryNodeBake = bake
+GeometryNodeViewer = viewer ; skip ui_shortcut domain
+
+# ---- pictures put together (what lies deeper is in src/blend/comp.rs)
+CompositorNodeSeparateColor = separate_rgba ; set ycc = ycc_mode ; say ycc: itubt601 = 601, itubt709 = 709, jfif_0_255 = jpeg ; say ycc: jfif = jpeg
+CompositorNodeCombineColor = combine_rgba ; set ycc = ycc_mode ; say ycc: itubt601 = 601, itubt709 = 709, jfif_0_255 = jpeg ; say ycc: jfif = jpeg
+CompositorNodeBrightContrast = bright_contrast ; in Image = Color ; out Image = Color ; skip use_premultiply
+CompositorNodeRGBToBW = rgb_to_bw ; in Image = Color
+CompositorNodeCurveRGB = rgb_curves ; in Image = Color ; out Image = Color ; none Black Level ; none White Level
+CompositorNodeHueSat = hue_saturation ; in Image = Color ; out Image = Color
+CompositorNodeInvert = invert ; none Invert Color ; none Invert Alpha
+CompositorNodeRGB = rgb
+CompositorNodeAlphaOver = alpha_over ; take type = Type ; say type: disjoint_over = disjoint, conjoint_over = conjoint ; take straight = Straight Alpha
+CompositorNodeZcombine = z_combine ; take use_alpha = Use Alpha ; take anti_alias = Anti-Alias ; out Result = Image
+CompositorNodeSetAlpha = set_alpha ; take mode = Type ; say mode: apply_mask = apply, replace_alpha = replace
+CompositorNodePremulKey = premul_key ; take type = Type ; say type: to_premultiplied = straight_to_premul, to_straight = premul_to_straight
+CompositorNodeSwitch = switch ; fix data_type = color ; in Off = False ; in On = True ; out Image = Output
+CompositorNodeSplit = split ; fix line = false ; fix axis = turned ; in Image = Image 1 ; in Image_001 = Image 2 ; split Position = X, Y ; in Rotation = Angle ; skip axis factor
+CompositorNodeColorBalance = color_balance ; take method = Type ; say method: lift/gamma/gain = lift_gamma_gain, offset/power/slope_(asc_cdl) = offset_power_slope ; skip input_whitepoint output_whitepoint ; in Base Lift = Lift ; in Color Lift = Lift Color ; in Base Gamma = Gamma ; in Color Gamma = Gamma Color ; in Base Gain = Gain ; in Color Gain = Gain Color ; in Base Offset = Offset ; in Color Offset = Offset Color ; in Base Power = Power ; in Color Power = Power Color ; in Base Slope = Slope ; in Color Slope = Slope Color ; say method: whitepoint = white_point
+CompositorNodeColorCorrection = color_correction ; take red = Apply On Red ; take green = Apply On Green ; take blue = Apply On Blue ; in Mask = Fac ; in Master Lift = Master Offset ; in Shadows Lift = Shadows Offset ; in Midtones Lift = Midtones Offset ; in Highlights Lift = Highlights Offset
+CompositorNodeHueCorrect = hue_correct
+CompositorNodeConvertColorSpace = convert_color_space ; skip from_color_space to_color_space
+CompositorNodeConvertToDisplay = view_transform ; tell </Invert = the way back from a screen to light is not there, the picture is shown as in the other direction
+CompositorNodeTonemap = tonemap ; take type = Type ; say type: rh_simple = photographic, r/d_photoreceptor = photoreceptor
+CompositorNodeNormalize = normalize
+CompositorNodeLevels = levels ; take channel = Channel ; say channel: combined_rgb = combined ; out Std Dev = Standard Deviation
+CompositorNodePosterize = posterize
+CompositorNodeAntiAliasing = anti_aliasing ; none Corner Rounding ; skip corner_rounding
+CompositorNodeFilter = filter ; take type = Type ; say type: sharpen = box_sharpen, sharpen_diamond = diamond_sharpen
+CompositorNodeDespeckle = despeckle
+CompositorNodeInpaint = inpaint ; fix relative = false
+CompositorNodeKuwahara = kuwahara ; take type = Type ; fix relative = false ; none High Precision
+CompositorNodePixelate = pixelate ; fix relative = false ; in Color = Image ; out Color = Image
+CompositorNodeDenoise = denoise ; take hdr = HDR ; none Prefilter ; none Quality ; skip prefilter
+CompositorNodeBlur = blur ; take type = Type ; say type: gaussian = gauss, fast_gaussian = fast_gauss, quadratic = quad ; fix relative = false ; split Size = X, Y ; none Extend Bounds ; none Separable ; skip use_variable_size use_extended_bounds size_x size_y use_relative aspect_correction factor factor_x factor_y use_bokeh
+CompositorNodeBokehBlur = bokeh_blur ; fix relative = false ; in Size = Radius ; in Mask = Bounding Box ; none Extend Bounds ; skip use_variable_size use_extended_bounds blur_max
+CompositorNodeBokehImage = bokeh_image
+CompositorNodeDBlur = directional_blur ; fix relative = false ; fix edges = transparent ; by Spin = -1 ; by Angle = -1 ; split Center = Center X, Center Y ; in Rotation = Spin ; in Scale = Zoom ; in Translation Amount = Distance ; in Translation Direction = Angle ; none Samples
+CompositorNodeBilateralblur = bilateral_blur ; fix relative = false ; fix weights = hard ; skip iterations sigma_space
+CompositorNodeDefocus = defocus ; fix relative = false ; set use_depth = use_zbuffer ; set fstop = f_stop ; set scale = z_scale ; set max_blur = blur_max ; set rotation = angle ; skip bokeh ; in Z = Depth ; skip use_gamma_correction threshold use_preview
+CompositorNodeVecBlur = vector_blur ; fix relative = false ; take samples = Samples ; in Z = Depth
+CompositorNodeGlare = glare ; fix measure = pixels ; take type = Type ; take quality = Quality ; in Highlights Threshold = Threshold ; in Highlights Smoothness = Smoothness ; in Maximum Highlights = Maximum ; in Streaks Angle = Angle ; split Sun Position = Sun X, Sun Y ; in Color Kernel = Kernel ; none Clamp Highlights ; none Diagonal Star ; none Kernel Data Type ; none Jitter ; skip quality mix size
+CompositorNodeCrop = crop ; fix relative = false ; none Alpha Crop ; skip use_crop_size relative min_x max_x min_y max_y rel_min_x rel_max_x rel_min_y rel_max_y
+CompositorNodeDisplace = displace ; fix relative = false ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; in Vector = Displacement
+CompositorNodeMapUV = map_uv ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; skip alpha
+CompositorNodeCornerPin = corner_pin ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; none Extension X ; none Extension Y
+CompositorNodeLensdist = lens_distortion ; take type = Type ; take jitter = Jitter ; take fit = Fit ; skip use_projector
+CompositorNodeTranslate = translate ; fix relative = false ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; skip use_relative wrap_axis
+CompositorNodeRotate = rotate ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; in Degr = Angle
+CompositorNodeScale = scale ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; none Type ; none Frame Type
+CompositorNodeTransform = transform ; fix relative = false ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y
+CompositorNodeFlip = flip ; none Flip X ; none Flip Y ; skip axis
+CompositorNodeBoxMask = box_mask ; fix relative = false ; fix crisp = true ; take operation = Operation ; split Position = X, Y ; split Size = Width, Height
+CompositorNodeEllipseMask = ellipse_mask ; fix relative = false ; fix crisp = true ; take operation = Operation ; split Position = X, Y ; split Size = Width, Height
+CompositorNodeMask = mask ; fix relative = false ; none Size Source ; none Size X ; none Size Y ; none Feather ; none Motion Blur ; none Motion Blur Samples ; none Motion Blur Shutter ; tell </Motion Blur = moving masks are sharp ; skip use_feather use_motion_blur motion_blur_samples motion_blur_shutter size_source size_x size_y
+CompositorNodeDilateErode = dilate_erode ; fix relative = false ; take type = Type ; say type: steps = step, threshold = distance, distance = round ; take falloff = Falloff ; in Falloff Size = Softness
+CompositorNodeDoubleEdgeMask = double_edge_mask ; tell </Image Edges = the edge of the picture does not count as an edge of the mask ; tell </Only Inside Outer = parts of the outer mask without an inner one are soft, too ; none Image Edges ; none Only Inside Outer
+CompositorNodeIDMask = id_mask ; take index = Index ; none Anti-Alias
+CompositorNodeChannelMatte = channel_matte ; take space = Color Space ; say space: ycbcr = ycc ; take limit = Limit Method ; in Minimum = Low ; in Maximum = High ; none RGB Key Channel ; none HSV Key Channel ; none YUV Key Channel ; none YCbCr Key Channel ; none RGB Limit Channel ; none HSV Limit Channel ; none YUV Limit Channel ; none YCbCr Limit Channel ; skip matte_channel limit_channel
+CompositorNodeChromaMatte = chroma_matte ; in Maximum = Acceptance ; in Minimum = Cutoff ; skip lift shadow_adjust
+CompositorNodeColorMatte = color_matte
+CompositorNodeDiffMatte = diff_matte
+CompositorNodeDistanceMatte = distance_matte ; take space = Color Space
+CompositorNodeLumaMatte = luma_matte ; in Minimum = Low ; in Maximum = High
+CompositorNodeColorSpill = color_spill ; take channel = Spill Channel ; take limit = Limit Method ; take limit_channel = Limit Channel ; in Limit Strength = Ratio ; in Spill Strength = Give Back ; none Use Spill Strength ; say limit: simple = single
+CompositorNodeKeying = keying ; fix relative = false ; in Preprocess Blur Size = Blur Before ; in Key Balance = Screen Balance ; in Despill Strength = Despill ; in Postprocess Blur Size = Blur After ; in Postprocess Dilate Size = Dilate ; in Postprocess Feather Size = Feather ; none Feather Falloff
+CompositorNodeCryptomatteV2 = cryptomatte ; skip add remove matte_id layer_name layer source view has_layers has_views frame_duration frame_offset frame_start use_auto_refresh use_cyclic
+CompositorNodeCryptomatte = cryptomatte ; skip add remove matte_id ; none Crypto 00 ; none Crypto 01 ; none Crypto 02
+CompositorNodeImage = image ; fix fit = pixels ; skip frame_duration frame_offset frame_start has_layers has_views layer use_auto_refresh use_cyclic view
+CompositorNodeImageInfo = picture_info
+CompositorNodeMovieClip = image ; fix fit = pixels
+CompositorNodeStabilize = motion_track ; fix relative = false ; fix fill = false ; take interpolation = Interpolation ; say interpolation: anisotropic = bilinear ; take edges = Extension X ; say edges: clip = transparent ; none Extension Y ; none Frame ; none Invert ; skip filter_type invert
+CompositorNodeTrackPos = motion_track ; fix relative = false ; none Mode ; none Frame ; skip position frame_relative tracking_object track_name
+CompositorNodePlaneTrackDeform = corner_pin ; tell </Motion Blur = a picture on a moving plane is sharp ; none Motion Blur ; none Motion Blur Samples ; none Motion Blur Shutter ; skip tracking_object plane_track_name use_motion_blur motion_blur_samples motion_blur_shutter
+CompositorNodeBlankImage = rgb ; take color = Color ; out Image = Color ; tell </Size = the colour fills the whole frame
+CompositorNodeConvolve = convolve ; fix edges = transparent ; take normalize = Normalize Kernel ; in Color Kernel = Kernel ; in Float Kernel = Kernel ; none Kernel Data Type
+CompositorNodeMaskToSDF = mask_to_sdf ; fix relative = false
+CompositorNodeImageCoordinates = image_coordinates
+CompositorNodeRelativeToPixel = relative_to_pixel ; set reference = reference_dimension ; say reference: x = width, y = height ; in Float Value = Value ; out Float Value = Value ; tell data_type/vector = a pair of lengths at once is not there, the value is one number
+CompositorNodeRLayers = render_layers ; skip layer ; out Ambient Occlusion = AO ; out Env = Environment ; out Emit = Emission ; out DiffDir = Diffuse Direct ; out DiffInd = Diffuse Indirect ; out DiffCol = Diffuse Color ; out GlossDir = Glossy Direct ; out GlossInd = Glossy Indirect ; out GlossCol = Glossy Color ; out TransDir = Transmission Direct ; out TransInd = Transmission Indirect ; out TransCol = Transmission Color ; out VolumeDir = Volume Direct ; out VolumeInd = Volume Indirect ; out IndexOB = Object Index ; out IndexMA = Material Index ; out Denoising Albedo = Albedo ; out Denoising Normal = Normal ; out Denoising Depth = Depth
+CompositorNodeTime = time_curve ; take start = Start Frame ; take end = End Frame
+CompositorNodeViewer = image_viewer ; skip ui_shortcut ; skip use_alpha
+CompositorNodeOutputFile = file_output ; skip directory file_name save_as_render use_file_extension active_item_index ; skip base_path active_input_index
+CompositorNodeComposite = composite
+CompositorNodeSunBeams = glare ; fix type = sun_beams ; fix measure = pixels ; split Source = Sun X, Sun Y ; in Length = Size ; out Image = Glare
+CompositorNodeMixRGB = mix ; set blend = blend_type ; say blend: burn = color_burn, dodge = color_dodge ; set clamp = use_clamp ; in Image = A ; in Image_001 = B ; out Image = Result
+CompositorNodeMath = math ; set clamp = use_clamp ; say operation: trunc = truncate, fract = fraction ; in Value = A ; in Value_001 = B ; in Value_002 = C
+CompositorNodeMapRange = map_range ; set clamp = use_clamp
+CompositorNodeMapValue = map_range ; in Value = Value ; skip offset size use_min use_max min max
+CompositorNodeValToRGB = color_ramp ; out Image = Color
+CompositorNodeCurveVec = vector_curves
+CompositorNodeGamma = gamma ; in Image = Color ; out Image = Color
+CompositorNodeSepRGBA = separate_rgba ; out R = Red ; out G = Green ; out B = Blue ; out A = Alpha
+CompositorNodeSepHSVA = separate_rgba ; fix mode = hsv ; out H = Red ; out S = Green ; out V = Blue ; out A = Alpha
+CompositorNodeSepYUVA = separate_rgba ; fix mode = yuv ; out Y = Red ; out U = Green ; out V = Blue ; out A = Alpha
+CompositorNodeSepYCCA = separate_rgba ; fix mode = ycc ; set ycc = mode ; say ycc: itubt601 = 601, itubt709 = 709, jfif = jpeg ; out Y = Red ; out Cb = Green ; out Cr = Blue ; out A = Alpha
+CompositorNodeCombRGBA = combine_rgba ; in R = Red ; in G = Green ; in B = Blue ; in A = Alpha
+CompositorNodeCombHSVA = combine_rgba ; fix mode = hsv ; in H = Red ; in S = Green ; in V = Blue ; in A = Alpha
+CompositorNodeCombYUVA = combine_rgba ; fix mode = yuv ; in Y = Red ; in U = Green ; in V = Blue ; in A = Alpha
+CompositorNodeCombYCCA = combine_rgba ; fix mode = ycc ; set ycc = mode ; say ycc: itubt601 = 601, itubt709 = 709, jfif = jpeg ; in Y = Red ; in Cb = Green ; in Cr = Blue ; in A = Alpha
+
+# ---- the compositor before 5.0: `- Node ; Socket of today = their setting of then` (numbers side by side make a vector)
+- AlphaOver ; Straight Alpha = use_premultiply
+- AntiAliasing ; Threshold = threshold ; Contrast Limit = contrast_limit * 10
+- Bilateralblur ; Threshold = sigma_color * 0.333333
+- Blur ; Type = filter_type
+- BokehImage ; Flaps = flaps ; Angle = angle ; Roundness = rounding ; Catadioptric Size = catadioptric ; Color Shift = shift
+- BoxMask ; Operation = mask_type ; Position = x, y ; Size = mask_width, mask_height ; Rotation = rotation
+- EllipseMask ; Operation = mask_type ; Position = x, y ; Size = mask_width, mask_height ; Rotation = rotation
+- ChannelMatte ; Color Space = color_space ; Limit Method = limit_method ; Minimum = limit_min ; Maximum = limit_max
+- ChromaMatte ; Minimum = threshold ; Maximum = tolerance ; Falloff = gain
+- ColorBalance ; Type = correction_method ; Color Lift = lift ; Color Gamma = gamma ; Color Gain = gain ; Base Offset = offset_basis ; Color Offset = offset ; Color Power = power ; Color Slope = slope
+- ColorCorrection ; Apply On Red = red ; Apply On Green = green ; Apply On Blue = blue ; Midtones Start = midtones_start ; Midtones End = midtones_end ; Master Saturation = master_saturation ; Master Contrast = master_contrast ; Master Gamma = master_gamma ; Master Gain = master_gain ; Master Offset = master_lift ; Shadows Saturation = shadows_saturation ; Shadows Contrast = shadows_contrast ; Shadows Gamma = shadows_gamma ; Shadows Gain = shadows_gain ; Shadows Offset = shadows_lift ; Midtones Saturation = midtones_saturation ; Midtones Contrast = midtones_contrast ; Midtones Gamma = midtones_gamma ; Midtones Gain = midtones_gain ; Midtones Offset = midtones_lift ; Highlights Saturation = highlights_saturation ; Highlights Contrast = highlights_contrast ; Highlights Gamma = highlights_gamma ; Highlights Gain = highlights_gain ; Highlights Offset = highlights_lift
+- ColorMatte ; Hue = color_hue ; Saturation = color_saturation ; Value = color_value
+- ColorSpill ; Spill Channel = channel ; Limit Method = limit_method ; Limit Channel = limit_channel ; Limit Strength = ratio ; Use Spill Strength = use_unspill ; Spill Strength = unspill_red, unspill_green, unspill_blue
+- DBlur ; Center = center_x, center_y ; Rotation = spin ; Scale = zoom + 1 ; Translation Amount = distance ; Translation Direction = angle ; Samples = iterations
+- Denoise ; HDR = use_hdr
+- Despeckle ; Color Threshold = threshold ; Neighbor Threshold = threshold_neighbor
+- DiffMatte ; Tolerance = tolerance ; Falloff = falloff
+- DilateErode ; Type = mode ; Size = distance ; Falloff Size = edge ; Falloff = falloff
+- DistanceMatte ; Color Space = channel ; Tolerance = tolerance ; Falloff = falloff
+- Filter ; Type = filter_type
+- Glare ; Type = glare_type ; Quality = quality ; Highlights Threshold = threshold ; Streaks = streaks ; Streaks Angle = angle_offset ; Iterations = iterations ; Fade = fade ; Color Modulation = color_modulation ; Diagonal Star = use_rotate_45
+- IDMask ; Index = index ; Anti-Alias = use_antialiasing
+- Inpaint ; Size = distance
+- Invert ; Invert Color = invert_rgb ; Invert Alpha = invert_alpha
+- Keying ; Preprocess Blur Size = blur_pre ; Key Balance = screen_balance ; Black Level = clip_black ; White Level = clip_white ; Edge Search Size = edge_kernel_radius ; Edge Tolerance = edge_kernel_tolerance ; Postprocess Blur Size = blur_post ; Postprocess Dilate Size = dilate_distance ; Postprocess Feather Size = feather_distance ; Feather Falloff = feather_falloff ; Despill Strength = despill_factor ; Despill Balance = despill_balance
+- Kuwahara ; Type = variation ; Uniformity = uniformity ; Sharpness = sharpness ; Eccentricity = eccentricity ; High Precision = use_high_precision
+- Lensdist ; Jitter = use_jitter ; Fit = use_fit
+- Levels ; Channel = channel
+- LumaMatte ; Minimum = limit_min ; Maximum = limit_max
+- MapUV ; Interpolation = filter_type
+- Pixelate ; Size = pixel_size
+- PremulKey ; Type = mapping
+- Rotate ; Interpolation = filter_type
+- Scale ; Type = space ; Frame Type = frame_method
+- SetAlpha ; Type = mode
+- SunBeams ; Source = source ; Length = ray_length
+- Switch ; Switch = check
+- Time ; Start Frame = frame_start ; End Frame = frame_end
+- Tonemap ; Type = tonemap_type ; Key = key ; Balance = offset ; Gamma = gamma ; Intensity = intensity ; Contrast = contrast ; Light Adaptation = adaptation ; Chromatic Adaptation = correction
+- Transform ; Interpolation = filter_type
+- Translate ; Interpolation = interpolation
+- VecBlur ; Samples = samples ; Shutter = factor * 2
+- Zcombine ; Use Alpha = use_alpha ; Anti-Alias = use_antialias_z

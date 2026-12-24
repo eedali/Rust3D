@@ -1,0 +1,39 @@
+[package]
+name = "r3d-io"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+bytemuck.workspace = true
+half.workspace = true
+r3d-core.workspace = true
+r3d-anim.workspace = true
+r3d-eval.workspace = true
+r3d-geom.workspace = true
+r3d-geonodes.workspace = true
+r3d-nodes.workspace = true
+anyhow.workspace = true
+flate2.workspace = true
+glam.workspace = true
+image.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ttf-parser.workspace = true
+zstd.workspace = true
+
+[dev-dependencies]
+exr.workspace = true
+r3d-comp.workspace = true
+r3d-gpu.workspace = true
+r3d-render.workspace = true
+r3d-rig.workspace = true
+
+[lints]
+workspace = true

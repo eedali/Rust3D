@@ -1,0 +1,25 @@
+[package]
+name = "r3d-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-derive.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zstd.workspace = true
+
+[lints]
+workspace = true

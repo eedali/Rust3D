@@ -1,0 +1,34 @@
+[package]
+name = "r3d-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+r3d-geom.workspace = true
+r3d-nodes.workspace = true
+r3d-video.workspace = true
+r3d-anim.workspace = true
+r3d-eval.workspace = true
+r3d-2d.workspace = true
+r3d-gpu.workspace = true
+anyhow.workspace = true
+bytemuck.workspace = true
+exr.workspace = true
+glam.workspace = true
+half.workspace = true
+image.workspace = true
+libloading.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+png.workspace = true
+rayon.workspace = true
+schemars.workspace = true
+rustc-hash.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

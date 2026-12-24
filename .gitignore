@@ -1,0 +1,17 @@
+# built
+/target
+/target-*
+/dist
+# Open Image Denoise, fetched by tools/fetch_oidn.py
+/oidn
+# scratch
+/out
+/.worktrees
+*.log
+*.tmp
+__pycache__/
+*.blend1
+node_modules/
+# settings of one person
+/.claude/settings.local.json
+/CLAUDE.local.md

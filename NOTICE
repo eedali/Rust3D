@@ -1,0 +1,93 @@
+Rust3D is made available under the MIT License or the Apache License 2.0 (LICENSE-MIT, LICENSE-APACHE), at your option.
+It contains work of others under the terms below. The licences of the libraries it is linked with are in
+THIRD-PARTY-LICENSES.txt of every release (made by tools/release.py).
+
+
+== MIT License ==
+
+- The rule for "Filter Glossy" in crates/r3d-render/src/kernel.wgsl follows three-gpu-pathtracer
+  (https://github.com/gkjohnson/three-gpu-pathtracer). Copyright (c) 2021 Garrett Johnson
+- The fit of the ACES output in crates/r3d-render/src/film.rs is by Stephen Hill, from Baking Lab
+  (https://github.com/TheRealMJP/BakingLab). Copyright (c) 2016 MJP
+- The curve and the inset matrix of the simple AgX in crates/r3d-render/src/film.rs are from "Minimal AgX Implementation"
+  (https://iolite-engine.com/blog_posts/minimal_agx_implementation). Copyright (c) 2024 Missing Deadlines (Benjamin Wrensch)
+- A polynomial in crates/r3d-render/src/skin.wgsl is from DirectXMath (https://github.com/microsoft/DirectXMath).
+  Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+== Apache License 2.0 ==
+
+https://www.apache.org/licenses/LICENSE-2.0, also in LICENSE-APACHE.
+
+- The matrices of AgX in crates/r3d-render/src/film.rs are those of Filament (https://github.com/google/filament), which took
+  them from AgX_LUT_Gen (https://github.com/EaryChow/AgX_LUT_Gen). Copyright (C) 2021 The Android Open Source Project
+- crates/r3d-render/src/sheen.bin is the table of "Practical Multiple-Scattering Sheen Using Linearly Transformed Cosines"
+  (Tizian Zeltner, Brent Burley and Matt Jen-Yuan Chiang, 2022), from https://github.com/tizian/ltc-sheen, stored as 32-bit
+  numbers.
+- Releases contain Open Image Denoise (https://www.openimagedenoise.org), unchanged, in the folder `oidn` with its licences.
+
+
+== BSD 3-Clause License ==
+
+Open Shading Language, gradients and scale factors of its noise and the outline of its Gabor noise
+(crates/r3d-nodes/src/tex, crates/r3d-nodes/src/shader/tex.wgsl):
+
+Copyright (c) 2009-present Contributors to the Open Shading Language project.
+All Rights Reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+== SIL Open Font License 1.1 ==
+
+- Inter, the typeface of the window (crates/r3d-ui/assets/fonts), with fewer letters and digits of one width, made by
+  tools/fonts.py. Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), see
+  crates/r3d-ui/assets/fonts/OFL.txt
+- Inter, split by script, the built-in font of 3D texts (crates/r3d-geom/assets). Copyright 2020 The Inter Project Authors, see
+  crates/r3d-geom/assets/inter-OFL.txt
+
+
+== Public domain ==
+
+- lookup3, by Bob Jenkins, May 2006 (crates/r3d-core/src/random.rs, crates/r3d-nodes/src/shader/tex.wgsl)

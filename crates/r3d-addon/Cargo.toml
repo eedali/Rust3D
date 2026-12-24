@@ -1,0 +1,20 @@
+[package]
+name = "r3d-addon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+r3d-mcp.workspace = true
+anyhow.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

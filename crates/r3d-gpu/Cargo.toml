@@ -1,0 +1,17 @@
+[package]
+name = "r3d-gpu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+anyhow.workspace = true
+log.workspace = true
+pollster.workspace = true
+parking_lot.workspace = true
+
+[lints]
+workspace = true

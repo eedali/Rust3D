@@ -1,0 +1,377 @@
+# What chance does not find: commands that need fitting names and values. One command a line, one after another from the
+# situation named above them; every one has to work. $ is a folder of this run.
+== moving
+action.crop {"action": "CubeAction", "from": 2, "to": 8}
+== moving
+action.split {"action": "CubeAction", "frame": 5}
+action.merge {"into": "CubeAction", "from": ["CubeAction.001"]}
+== moving
+anim.add_modifier {"paths": ["objects/Cube/location"], "kind": "cycles"}
+anim.set_key {"path": "objects/Cube/location/2", "frame": 3, "value": 2.5, "to": 4}
+anim.copy_keys {"paths": ["objects/Cube/location"]}
+anim.paste_keys {"frame": 9}
+anim.replace_path {"from": "location", "to": "scale"}
+anim.delete_curves {"paths": ["objects/Cube/scale"]}
+== moving
+driver.copy {"path": "objects/Other/location/0", "to": ["objects/Cube/scale/0"]}
+driver.set {"path": "objects/Other/location/0", "expression": "frame / 5"}
+driver.add {"path": "objects/Other/location/1", "expression": "x * 2", "vars": [{"name": "x", "path": "objects/Cube/location/2"}]}
+driver.remove {"paths": ["objects/Other/location/0"]}
+== moving
+nla.add_strip {"path": "objects/Cube", "action": "CubeAction", "start": 20, "track": "Track"}
+nla.add_transition {"path": "objects/Cube", "strips": ["CubeAction", "CubeAction.001"]}
+nla.set_strip {"path": "objects/Cube", "strips": ["CubeAction"], "influence": 0.5}
+nla.scale_strips {"path": "objects/Cube", "strips": ["CubeAction.001"], "factor": 1.5}
+== moving
+nla.add_strip {"path": "objects/Cube", "action": "CubeAction", "start": 20, "track": "Track"}
+nla.swap_strips {"path": "objects/Cube", "strips": ["CubeAction", "CubeAction.001"]}
+nla.make_meta {"path": "objects/Cube", "strips": ["CubeAction", "CubeAction.001"]}
+nla.clear_meta {"path": "objects/Cube", "strips": ["Meta"]}
+nla.move_strips {"path": "objects/Cube", "strips": ["CubeAction.001"], "frames": 40}
+nla.duplicate_strips {"path": "objects/Cube", "strips": ["CubeAction"], "frames": 100}
+nla.split_strips {"path": "objects/Cube", "strips": ["CubeAction"], "frame": 25}
+nla.set_track {"path": "objects/Cube", "track": "Track", "name": "Base", "mute": true}
+nla.delete_strips {"path": "objects/Cube", "strips": ["CubeAction"]}
+nla.delete_track {"path": "objects/Cube", "track": "Base"}
+== moving
+nla.tweak {"path": "objects/Cube", "strip": "CubeAction"}
+nla.tweak {"path": "objects/Cube", "exit": true}
+== pose
+constraint.add {"object": "Rig", "bone": "hand.L", "kind": "copy_rotation", "target": "Cube"}
+constraint.add {"object": "Rig", "bone": "hand.L", "kind": "child_of", "target": "Cube"}
+constraint.clear_inverse {"object": "Rig", "bone": "hand.L"}
+constraint.set_inverse {"object": "Rig", "bone": "hand.L"}
+constraint.copy {"object": "Rig", "bone": "hand.L", "bones": ["hand.R"]}
+constraint.move {"object": "Rig", "bone": "hand.R", "name": "Child Of", "index": 0}
+constraint.remove {"object": "Rig", "bone": "hand.R", "name": "Child Of"}
+constraint.apply {"object": "Rig", "bone": "hand.L", "name": "Copy Rotation"}
+constraint.switch_parent {"object": "Rig", "bone": "hand.L", "target": "Cube", "frame": 5}
+== pose
+pose.save {"name": "Up"}
+pose.apply {"name": "Up", "factor": 0.5}
+pose.delete {"name": "Up"}
+pose.copy {}
+pose.paste {}
+pose.paste_flipped {}
+pose.add_ik {"bone": "hand.L"}
+pose.remove_ik {"bones": ["hand.L"]}
+== pose
+bone.move_to_collection {"collection": "Hands", "bones": ["hand.L", "hand.R"]}
+armature.set_collection {"collection": "Hands", "hidden": true}
+== edit bones
+bone.parent {"bones": ["hand.L"], "parent": "Low"}
+bone.select {"bones": ["hand.L"], "part": "tail"}
+bone.fill {}
+== edit bones
+mode.set {"mode": "object"}
+armature.create {"name": "Second"}
+armature.join {"objects": ["Rig"]}
+== empty
+rig.humanoid {}
+rig.walk_cycle {"frames": 24}
+rig.snap {"bones": ["hand_ctrl.L"], "to": "fk"}
+rig.humanoid {}
+rig.retarget {"source": "Rig", "target": "Rig.001"}
+== weight paint
+weights.set_active {"group": "High"}
+mode.set {"mode": "object"}
+object.add_mesh {"kind": "cube", "name": "Shirt", "size": 1.0}
+weights.transfer {"objects": ["Shirt"], "from": "Sheet"}
+== edit part
+mode.set {"mode": "object"}
+armature.create {"name": "Rig"}
+shape_key.set_active {"object": "Sheet", "name": "Up"}
+shape_key.drive {"object": "Sheet", "name": "Up", "armature": "Rig", "bone": "Bone", "channel": "rot_x", "to": 30}
+object.add_mesh {"kind": "grid", "name": "Bent", "size": 2.0, "segments": 4, "rings": 4, "rotation": [10, 0, 0]}
+shape_key.join_shapes {"objects": ["Bent"], "into": "Sheet"}
+shape_key.transfer {"from": "Sheet", "objects": ["Bent"]}
+armature.bind {"meshes": ["Sheet"], "armature": "Rig"}
+shape_key.corrective {"object": "Sheet", "from": "Bent"}
+== edit part
+mesh.modifier {"kind": "solidify", "params": {"thickness": 0.1}}
+== edit part
+mesh.select {"verts": [0, 6]}
+mesh.connect {}
+== edit part
+mesh.select {"faces": [0, 10]}
+mesh.bridge {}
+== edit part
+mesh.select {"faces": [5, 6]}
+mesh.select_boundary {}
+== edit nothing selected
+mesh.select {"faces": [0]}
+mesh.delete {"kind": "only_faces"}
+mesh.select {"verts": [0, 1, 2, 3, 4, 5, 6, 7]}
+mesh.select_non_manifold {}
+mesh.fill {}
+== edit nothing selected
+mesh.select {"faces": [0]}
+mesh.delete {"kind": "only_faces"}
+mesh.select_non_manifold {}
+mesh.grid_fill {}
+== edit mesh
+object.add_mesh {"kind": "cube", "size": 1.0, "location": [1, 1, 1]}
+mesh.intersect {}
+== edit mesh
+object.add_mesh {"kind": "cube", "size": 1.0, "location": [1, 1, 1]}
+mesh.intersect_boolean {"operation": "union"}
+== edit mesh
+object.add_mesh {"kind": "cube", "size": 1.0, "location": [3, 0, 0]}
+mode.set {"mode": "object"}
+object.separate {"objects": ["Cube"]}
+object.copy {}
+object.paste {}
+== scene
+modifier.add {"object": "Ball", "kind": "subdivision"}
+data.duplicate {"target": "materials/Red"}
+data.rename {"target": "materials/Red.001", "name": "Blue"}
+material.replace {"from": "Red", "to": "Blue"}
+data.delete {"target": "materials/Red"}
+object.add_curve {"name": "Way"}
+object.follow_path {"objects": ["Ball"], "curve": "Way"}
+marker.set {"names": ["Here"], "rename": "There"}
+marker.delete {"names": ["There"]}
+scene.new {"name": "Next"}
+scene.switch {"name": "Scene"}
+== pose
+object.add_empty {"name": "Hat"}
+object.parent_to_bone {"objects": ["Hat"], "armature": "Rig", "bone": "High"}
+== selected mesh
+uv.map_add {"objects": ["Cube"], "name": "Second"}
+uv.map_set_active {"objects": ["Cube"], "name": "Second"}
+uv.export_layout {"objects": ["Cube"], "path": "$/uv.svg"}
+== selected mesh
+multires.subdivide {"object": "Cube", "levels": 2}
+multires.apply_base {"object": "Cube"}
+object.convert {"objects": ["Cube"], "keep_original": true}
+multires.reshape {"object": "Cube", "from": "Cube.001"}
+multires.delete {"object": "Cube", "which": "all"}
+== selected mesh
+file.export {"path": "$/cube.glb"}
+file.import {"path": "$/cube.glb"}
+file.export_json {"path": "$/cube.json"}
+file.import_json {"path": "$/cube.json"}
+file.save {"path": "$/cube.r3d"}
+file.append {"path": "$/cube.r3d"}
+file.open {"path": "$/cube.r3d"}
+== compositor
+render.still {"path": "$/still.png"}
+comp.render {"path": "$/again.png"}
+comp.apply {"image": "$/still.png", "presets": ["glow"], "path": "$/glow.png"}
+comp.lut {"path": "$/table.cube"}
+image.open {"path": "$/still.png"}
+image.save {"image": "still.png", "path": "$/copy.png"}
+== scene
+render.animation {"frames": "1-2", "output": "$/film_##"}
+render.status {}
+render.stop {}
+== edit mesh
+mode.set {"mode": "object"}
+image.new {"name": "Photo", "width": 8, "height": 8}
+image.save {"image": "Photo", "path": "$/pbr/Wall_BaseColor.png"}
+material.from_textures {"folder": "$/pbr", "objects": ["Cube"]}
+== drawing
+drawing.add_pins {"at": [[0.1, 0.1], [0.9, 0.9]]}
+drawing.move_pin {"index": 0, "to": [0.2, 0.3]}
+drawing.remove_pin {"index": 0}
+== drawing
+drawing.add_stroke {"points": [[0, 0], [1, 1], [2, 0]], "width": 0.05}
+drawing.erase {"path": [[0.5, 0.2], [0.5, 0.8]], "radius": 0.1}
+drawing.fill {"at": [0.5, 0.5], "solid": true, "color": "#00aa00"}
+== drawing
+mode.set {"mode": "object"}
+armature.create {"name": "Rig"}
+drawing.bind_armature {"object": "Page", "armature": "Rig"}
+== drawing
+drawing.export_image {"path": "$/page.png", "width": 64}
+image.open {"path": "$/page.png"}
+drawing.trace_image {"image": "page.png"}
+shape.image {"image": "page.png"}
+svg.export {"path": "$/page.svg"}
+svg.import {"path": "$/page.svg"}
+lottie.export {"path": "$/page.json"}
+lottie.import {"path": "$/page.json"}
+== drawing
+frame.copy {}
+frame.paste {}
+frame.hold {"frames": 3}
+== drawing
+layer.add_effect {"kind": "glow"}
+layer.add_effect {"kind": "blur"}
+layer.move_item {"name": "Blur", "index": 0}
+layer.remove_item {"name": "Blur"}
+layer.add_modifier {"kind": "noise"}
+layer.group {}
+layer.ungroup {"layers": ["Group"]}
+layer.rename {"layers": ["Ink"], "name": "Lines"}
+== drawing
+stroke.add_operator {"strokes": ["Dash"], "kind": "wiggle"}
+stroke.set_points {"strokes": ["Dash"], "points": [[0, 0], [0.5, 1], [1, 0]]}
+stroke.resample {"strokes": ["Dash"], "count": 10}
+stroke.paint_points {"strokes": ["Dash"], "color": "#ff0000"}
+stroke.copy {"strokes": ["Dash"]}
+stroke.paste {}
+stroke.trim {"at": [0.5, 1.0], "radius": 0.2}
+== drawing
+shape.add {"kind": "ellipse", "at": [0, 0]}
+shape.add {"kind": "ellipse", "at": [0.4, 0]}
+shape.set {"strokes": ["Ellipse"], "params": {"width": 2.0}}
+shape.add {"kind": "ellipse", "at": [3, 0]}
+stroke.distribute {"strokes": ["*"]}
+stroke.boolean {"strokes": ["Ellipse", "Ellipse.001"], "op": "union"}
+stroke.join {"strokes": ["*"]}
+stroke.cut {"strokes": ["*"], "from": [-9, 0.1], "to": [9, 0.1]}
+== drawing
+text.add {"name": "T", "text": "one two"}
+text.set {"strokes": ["T"], "size": 0.3}
+text.style {"strokes": ["T"], "find": "two", "color": "#ff0000"}
+text.edit {"strokes": ["T"], "from": 0, "to": 3, "insert": "ONE"}
+text.measure {"strokes": ["T"]}
+text.on_path {"strokes": ["T"], "path": "Line"}
+text.count {"strokes": ["T"], "from": 0, "to": 100, "text": "{value:.0}"}
+text.load_font {"path": "C:/Windows/Fonts/arial.ttf"}
+== drawing
+palette.add {"name": "Mine", "colors": ["#ff0000", "#00ff00"]}
+palette.remove_color {"palette": "Mine", "index": 0}
+palette.delete {"name": "Mine"}
+motion.bar_chart {"values": [1, 2, 3], "labels": ["a", "b", "c"]}
+motion.pie_chart {"values": [1, 2, 3], "labels": ["a", "b", "c"]}
+motion.list_reveal {"items": ["one", "two"]}
+== scene
+callout.dimension {"a": "Cube", "b": "Ball"}
+callout.angle {"a": "Cube", "corner": "Aim", "b": "Ball"}
+callout.add {"at": "Cube", "text": "one"}
+callout.add {"at": "Ball", "text": "two"}
+callout.arrange {}
+callout.animate {"strokes": ["*"], "in": 2, "duration": 5}
+callout.apply_style {"strokes": ["*"], "look": "blueprint"}
+callout.save_style {"strokes": ["1"], "look": "Mine"}
+== material nodes
+node.add {"tree": "materials/Steel", "kind": "bump", "to": "Principled BSDF.Normal"}
+node.insert {"tree": "materials/Steel", "kind": "hue_saturation", "to": "Principled BSDF.Base Color"}
+node.set {"tree": "materials/Steel", "node": "Noise", "set": {"Scale": 9}}
+node.reroute {"tree": "materials/Steel", "links": ["Noise.Fac -> Ramp.Fac"], "at": [0, 0]}
+node.switch_kind {"tree": "materials/Steel", "nodes": ["Noise"], "kind": "tex_voronoi"}
+node.copy {"tree": "materials/Steel", "nodes": ["Noise"]}
+node.paste {"tree": "materials/Steel"}
+node.group {"tree": "materials/Steel", "nodes": ["Ramp"], "name": "Kit"}
+node.ungroup {"tree": "materials/Steel", "nodes": ["Kit"]}
+material.new {"name": "Plain"}
+node.start {"tree": "worlds/World"}
+== geometry nodes
+node.socket_add {"tree": "node_groups/Lift", "name": "Amount", "kind": "float"}
+node.socket_set {"tree": "node_groups/Lift", "name": "Amount", "default": 2.0}
+node.socket_move {"tree": "node_groups/Lift", "name": "Amount", "to": 0}
+node.socket_remove {"tree": "node_groups/Lift", "name": "Amount"}
+node.add {"tree": "node_groups/Lift", "kind": "repeat"}
+node.add {"tree": "node_groups/Lift", "kind": "math", "name": "Sum"}
+node.expose {"tree": "node_groups/Lift", "node": "Sum", "settings": ["operation"]}
+== geometry nodes
+node.add {"tree": "node_groups/Lift", "kind": "capture_attribute", "name": "Keep"}
+node.item_add {"tree": "node_groups/Lift", "node": "Keep", "name": "Spot", "kind": "vector"}
+node.item_set {"tree": "node_groups/Lift", "node": "Keep", "item": "Spot", "rename": "Place"}
+node.item_remove {"tree": "node_groups/Lift", "node": "Keep", "item": "Place"}
+== texture paint
+paint.map_add {"map": "metallic"}
+paint.stroke {"points": [[0, 0, 1], [0.5, 0, 1]], "color": "#00ff00", "radius": 0.3}
+== sculpt
+sculpt.gesture {"what": "mask", "points": [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]], "sight": [0, 1, 0]}
+== strips
+strip.add_modifier {"strips": ["b"], "kind": "blur"}
+strip.add_modifier {"strips": ["b"], "kind": "curves"}
+strip.move_modifier {"strips": ["b"], "name": "Blur", "by": 1}
+strip.select {"strips": ["b"]}
+strip.copy_modifiers {"strips": ["t"], "from": "b"}
+strip.remove_modifier {"strips": ["t"], "name": "Blur"}
+strip.rename {"strip": "t", "name": "Words"}
+strip.set {"strips": ["Words"], "values": {"opacity": 0.5}}
+strip.split {"strips": ["Words"], "frame": 8}
+strip.meta_make {"strips": ["Words", "Words.001"]}
+strip.meta_open {"strip": "Meta"}
+strip.meta_open {}
+strip.meta_break {"strips": ["Meta"]}
+strip.copy {"strips": ["Words"]}
+strip.paste {"frame": 40}
+strip.close_gaps {"frame": 1, "all": true}
+== strips
+strip.add_subtitles {"path": "$/talk.srt"}
+strip.export {"path": "$/film.mp4", "width": 128}
+strip.add_movie {"path": "$/film.mp4", "name": "film", "frame": 60, "channel": 4}
+strip.add_files {"paths": ["$/still2.png", "$/film.mp4"], "frame": 100}
+strip.add_image {"path": "$/still2.png", "name": "pic", "frame": 30, "channel": 5}
+strip.replace {"strips": ["pic"], "path": "$/still2.png"}
+strip.freeze {"strips": ["film"], "frame": 62, "length": 5}
+strip.reverse {"strips": ["film"]}
+strip.speed {"strips": ["film"], "speed": 2.0}
+strip.slip {"strips": ["film"], "frames": 1, "beyond": true}
+== strips
+strip.add_sound {"path": "$/beat.wav", "name": "beat", "frame": 1, "channel": 6}
+strip.mark_beats {"strip": "beat"}
+strip.to_markers {"strips": ["a", "b"]}
+strip.normalize {"strips": ["beat"]}
+strip.add_sound {"path": "$/beat.wav", "name": "voice", "frame": 60, "channel": 7}
+strip.duck {"strips": ["beat"], "under": ["voice"]}
+strip.sound_crossfade {"strips": ["beat", "voice"]}
+strip.retime_key {"strips": ["beat"], "frame": 20}
+strip.retime_move {"strips": ["beat"], "key": 1, "frames": 5}
+strip.retime {"strips": ["voice"], "from": 65, "to": 80, "speed": 0.5}
+== edit part
+mode.set {"mode": "object"}
+mesh.from_arrays {"object": "Sheet", "positions": "$/p.npy", "faces": "$/f.npy"}
+== physics
+sim.bake {"objects": ["Sheet"], "frames": "1-3", "folder": "$/bake"}
+bake.run {"objects": ["Cube"], "what": "position", "wait": false, "width": 16}
+bake.finish {}
+== empty
+image.open {"path": "$/still2.png"}
+image.list {}
+image.resize {"image": "still2.png", "width": 8, "height": 6}
+image.flip {"image": "still2.png", "x": true, "quarters": 1}
+image.invert {"image": "still2.png"}
+image.reload {"images": ["still2.png"]}
+image.pack {"images": ["still2.png"]}
+image.unpack {"images": ["still2.png"], "folder": "$/unpacked"}
+file.find_missing {"folder": "$"}
+== scene
+drawing.line_art {}
+object.add_speaker {"path": "$/beat.wav", "name": "Drum"}
+asset.save {"item": "materials/Red", "name": "Mine", "no_picture": true}
+asset.list {"search": "Mine"}
+asset.add {"asset": "My Library/Mine", "objects": ["Ball"]}
+asset.delete {"asset": "My Library/Mine"}
+asset.folders {"add": "$"}
+asset.folders {"remove": "$"}
+== scene
+file.save_copy {"path": "$/other.r3d"}
+library.contents {"path": "$/other.r3d"}
+library.append {"path": "$/other.r3d", "items": ["objects/Ball"]}
+library.link {"path": "$/other.r3d", "items": ["objects/Cube"]}
+library.list {}
+library.refresh {}
+library.make_local {}
+== scene
+file.save_copy {"path": "$/red.r3d"}
+prop.set {"path": "materials/Red/name", "value": "Old"}
+library.link {"path": "$/red.r3d", "items": ["materials/Red"]}
+prop.set {"path": "materials/Red/viewport_color", "value": [0, 1, 0, 1]}
+library.reset {}
+== tracked film
+track.select {}
+track.set {"values": {"search": 41.0}}
+track.clear {"frame": 8}
+track.follow {"from": 8}
+track.clean {"shorter": 5}
+track.solve {"lens": 36.0}
+track.orient {"auto": true}
+track.to_scene {"camera": "Taken"}
+track.add {"at": [0.5, 0.5], "frame": 3, "name": "Middle"}
+track.marker {"tracks": ["Middle"], "at": [0.4, 0.5], "frame": 4}
+track.delete {"tracks": ["Middle"]}
+track.info {}
+strip.stabilize {"strips": ["shot"], "still": true}
+strip.stabilize {"strips": ["shot"], "remove": true}
+strip.export {"path": "$/shot.mp4", "sound": false}
+image.open {"path": "$/shot.mp4"}
+track.auto {"clip": "shot.mp4", "count": 40, "pattern": 15.0, "search": 31.0, "lens": 36.0}
+prop.set {"path": "images/shot.mp4/tracking/distortion", "value": [0.05, 0, 0]}
+track.undistort {"clip": "shot.mp4", "path": "$/straight.mp4"}

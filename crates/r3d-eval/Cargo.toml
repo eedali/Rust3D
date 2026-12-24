@@ -1,0 +1,20 @@
+[package]
+name = "r3d-eval"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+r3d-geom.workspace = true
+r3d-anim.workspace = true
+anyhow.workspace = true
+glam.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+
+[lints]
+workspace = true

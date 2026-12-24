@@ -1,0 +1,31 @@
+[package]
+name = "r3d-geonodes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+r3d-eval.workspace = true
+r3d-geom.workspace = true
+r3d-nodes.workspace = true
+anyhow.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ttf-parser.workspace = true
+clipper2-rust.workspace = true
+
+[dev-dependencies]
+r3d-gpu.workspace = true
+r3d-render.workspace = true
+image.workspace = true
+
+[lints]
+workspace = true

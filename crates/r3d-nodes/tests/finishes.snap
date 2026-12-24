@@ -1,0 +1,2998 @@
+=== black_polish mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 1.7);
+	let v5 = 0.055 * x4;
+	let v6 = 0.055 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.71, 0.7, 0.69);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== black_polish mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.011, 0.35, 1.7, 0.055, 0.055, 0.07, 0.4, 0.71, 0.7, 0.69, 1.0, 1.0, 1.0]
+[]
+=== black_polish mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 17.0);
+	let v5 = 0.055 * x4;
+	let v6 = 0.055 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.71, 0.7, 0.69);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== black_polish mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.0011, 0.35, 17.0, 0.055, 0.055, 0.07, 0.4, 0.71, 0.7, 0.69, 1.0, 1.0, 1.0]
+[]
+--- library of black_polish
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== escape_wheel mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 210.0, 95.0, 0.55, 3.0, 9.0, 0.075, false, 190.0, 83.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.085 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.69, 0.685, 0.675);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== escape_wheel mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 210.0, 95.0, 0.55, 3.0, 9.0, 0.075, 190.0, 83.0, 0.35, 1.7, 0.085, 0.34, 0.07, 0.4, 0.69, 0.685, 0.675, 1.0, 1.0, 1.0]
+[]
+=== escape_wheel mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 2100.0, 950.0, 0.55, 3.0, 9.0, 0.075, false, 1900.0, 830.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.085 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.69, 0.685, 0.675);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== escape_wheel mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 2100.0, 950.0, 0.55, 3.0, 9.0, 0.075, 1900.0, 830.0, 0.35, 17.0, 0.085, 0.34, 0.07, 0.4, 0.69, 0.685, 0.675, 1.0, 1.0, 1.0]
+[]
+--- library of escape_wheel
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_circular(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, wob: f32, wobf: f32, k: f32, flank: bool, f3: f32, f4: f32) -> Finish {
+	let p = pat_pos(s); let r = length(p.xy); let er = vec3f(p.xy / max(r, 1e-5), 0.);
+	var o: Finish; o.T = pat_dir(s, vec3f(-er.y, er.x, 0.));
+	if (flank && abs(pat_inv(s, (*s).Ng).z) <= .7) {
+		o.N = normalize(N + pat_dir(s, vec3f(0., 0., 1.)) * ((n1(p.z * f3) * w1 + n1(p.z * f4) * (1. - w1)) * k));
+	} else {
+		var x = r * f1; if (wob != 0.) { x += wob * n1(atan2(p.y, p.x) * wobf); }
+		o.N = normalize(N + pat_dir(s, er) * ((n1(x) * w1 + n1(r * f2) * (1. - w1)) * k));
+	}
+	return o;
+}
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== pallet_fork mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_straight", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_straight(s, v2, 1.5707964, 230.0, 5.0, 90.0, 2.0, 0.6, 0.075);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.09 * x7;
+	let v9 = 0.25 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.7, 0.695, 0.685);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== pallet_fork mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_straight", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_straight(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 8u), mp(m + 9u));
+	let v8 = mp(m + 10u) * x7;
+	let v9 = mp(m + 11u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 12u), mp(m + 13u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 14u);
+	s15.tint = mp3(m + 17u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 1.5707964, 230.0, 5.0, 90.0, 2.0, 0.6, 0.075, 0.35, 1.7, 0.09, 0.25, 0.07, 0.4, 0.7, 0.695, 0.685, 1.0, 1.0, 1.0]
+[]
+=== pallet_fork mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_straight", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_straight(s, v2, 1.5707964, 2300.0, 50.0, 900.0, 20.0, 0.6, 0.075);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.09 * x7;
+	let v9 = 0.25 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.7, 0.695, 0.685);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== pallet_fork mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_straight", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_straight(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 8u), mp(m + 9u));
+	let v8 = mp(m + 10u) * x7;
+	let v9 = mp(m + 11u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 12u), mp(m + 13u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 14u);
+	s15.tint = mp3(m + 17u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 1.5707964, 2300.0, 50.0, 900.0, 20.0, 0.6, 0.075, 0.35, 17.0, 0.09, 0.25, 0.07, 0.4, 0.7, 0.695, 0.685, 1.0, 1.0, 1.0]
+[]
+--- library of pallet_fork
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_straight(s: ptr<function, Sh>, N: vec3f, dir: f32, f1: f32, l1: f32, f2: f32, l2: f32, w1: f32, k: f32) -> Finish {
+	let p = pat_pos(s); let c = cos(dir); let n = sin(dir); let u = p.x * c + p.y * n; let v = p.x * n - p.y * c;
+	var o: Finish; o.T = pat_dir(s, vec3f(c, n, 0.));
+	o.N = normalize(N + pat_dir(s, vec3f(n, -c, 0.)) * ((n2(vec2f(v * f1, u * l1)) * w1 + n2(vec2f(v * f2, u * l2)) * (1. - w1)) * k));
+	return o;
+}
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== steel_flank mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 1.7);
+	let v7 = 0.16 * x6;
+	let v8 = 0.1 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.66, 0.655, 0.645);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== steel_flank mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.011, 0.7, 0.35, 1.7, 0.16, 0.1, 0.07, 0.4, 0.66, 0.655, 0.645, 1.0, 1.0, 1.0]
+[]
+=== steel_flank mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 17.0);
+	let v7 = 0.16 * x6;
+	let v8 = 0.1 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.66, 0.655, 0.645);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== steel_flank mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.0011, 0.7, 0.35, 17.0, 0.16, 0.1, 0.07, 0.4, 0.66, 0.655, 0.645, 1.0, 1.0, 1.0]
+[]
+--- library of steel_flank
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== gilt_wheel mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 150.0, 61.0, 0.6, 2.0, 7.0, 0.085, false, 190.0, 83.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.095 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.965, 0.715, 0.36);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== gilt_wheel mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 150.0, 61.0, 0.6, 2.0, 7.0, 0.085, 190.0, 83.0, 0.35, 1.7, 0.095, 0.34, 0.07, 0.4, 0.965, 0.715, 0.36, 1.0, 1.0, 1.0]
+[]
+=== gilt_wheel mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 1500.0, 610.0, 0.6, 2.0, 7.0, 0.085, false, 1900.0, 830.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.095 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.965, 0.715, 0.36);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== gilt_wheel mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 1500.0, 610.0, 0.6, 2.0, 7.0, 0.085, 1900.0, 830.0, 0.35, 17.0, 0.095, 0.34, 0.07, 0.4, 0.965, 0.715, 0.36, 1.0, 1.0, 1.0]
+[]
+--- library of gilt_wheel
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_circular(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, wob: f32, wobf: f32, k: f32, flank: bool, f3: f32, f4: f32) -> Finish {
+	let p = pat_pos(s); let r = length(p.xy); let er = vec3f(p.xy / max(r, 1e-5), 0.);
+	var o: Finish; o.T = pat_dir(s, vec3f(-er.y, er.x, 0.));
+	if (flank && abs(pat_inv(s, (*s).Ng).z) <= .7) {
+		o.N = normalize(N + pat_dir(s, vec3f(0., 0., 1.)) * ((n1(p.z * f3) * w1 + n1(p.z * f4) * (1. - w1)) * k));
+	} else {
+		var x = r * f1; if (wob != 0.) { x += wob * n1(atan2(p.y, p.x) * wobf); }
+		o.N = normalize(N + pat_dir(s, er) * ((n1(x) * w1 + n1(r * f2) * (1. - w1)) * k));
+	}
+	return o;
+}
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== gilt_flank mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 1.7);
+	let v7 = 0.17 * x6;
+	let v8 = 0.12 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.965, 0.715, 0.36);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== gilt_flank mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.011, 0.7, 0.35, 1.7, 0.17, 0.12, 0.07, 0.4, 0.965, 0.715, 0.36, 1.0, 1.0, 1.0]
+[]
+=== gilt_flank mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 17.0);
+	let v7 = 0.17 * x6;
+	let v8 = 0.12 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.965, 0.715, 0.36);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== gilt_flank mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.0011, 0.7, 0.35, 17.0, 0.17, 0.12, 0.07, 0.4, 0.965, 0.715, 0.36, 1.0, 1.0, 1.0]
+[]
+--- library of gilt_flank
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== glucydur mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 170.0, 70.0, 0.6, 0.0, 7.0, 0.05, true, 190.0, 83.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.075 * x7;
+	let v9 = 0.17 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.945, 0.665, 0.445);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== glucydur mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), true, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 170.0, 70.0, 0.6, 0.0, 7.0, 0.05, 190.0, 83.0, 0.35, 1.7, 0.075, 0.17, 0.07, 0.4, 0.945, 0.665, 0.445, 1.0, 1.0, 1.0]
+[]
+=== glucydur mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 1700.0, 700.0, 0.6, 0.0, 7.0, 0.05, true, 1900.0, 830.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.075 * x7;
+	let v9 = 0.17 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.945, 0.665, 0.445);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== glucydur mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), true, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 1700.0, 700.0, 0.6, 0.0, 7.0, 0.05, 1900.0, 830.0, 0.35, 17.0, 0.075, 0.17, 0.07, 0.4, 0.945, 0.665, 0.445, 1.0, 1.0, 1.0]
+[]
+--- library of glucydur
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_circular(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, wob: f32, wobf: f32, k: f32, flank: bool, f3: f32, f4: f32) -> Finish {
+	let p = pat_pos(s); let r = length(p.xy); let er = vec3f(p.xy / max(r, 1e-5), 0.);
+	var o: Finish; o.T = pat_dir(s, vec3f(-er.y, er.x, 0.));
+	if (flank && abs(pat_inv(s, (*s).Ng).z) <= .7) {
+		o.N = normalize(N + pat_dir(s, vec3f(0., 0., 1.)) * ((n1(p.z * f3) * w1 + n1(p.z * f4) * (1. - w1)) * k));
+	} else {
+		var x = r * f1; if (wob != 0.) { x += wob * n1(atan2(p.y, p.x) * wobf); }
+		o.N = normalize(N + pat_dir(s, er) * ((n1(x) * w1 + n1(r * f2) * (1. - w1)) * k));
+	}
+	return o;
+}
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== perlage mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "perlage"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = perlage(s, v2, 0.36, 0.31, 0.235, 0.035, 190.0, 80.0, 0.6, 0.12, 0.03, 0.03);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.13 * x7;
+	let v9 = 0.4 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.52, 0.525, 0.535);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== perlage mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "perlage"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = perlage(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u), mp(m + 8u), mp(m + 9u), mp(m + 10u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 11u), mp(m + 12u));
+	let v8 = mp(m + 13u) * x7;
+	let v9 = mp(m + 14u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 15u), mp(m + 16u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 17u);
+	s15.tint = mp3(m + 20u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 0.36, 0.31, 0.235, 0.035, 190.0, 80.0, 0.6, 0.12, 0.03, 0.03, 0.35, 1.7, 0.13, 0.4, 0.07, 0.4, 0.52, 0.525, 0.535, 1.0, 1.0, 1.0]
+[]
+=== perlage mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "perlage"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = perlage(s, v2, 0.036000002, 0.031000001, 0.023500001, 0.0035, 1900.0, 800.0, 0.6, 0.12, 0.03, 0.03);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.13 * x7;
+	let v9 = 0.4 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.52, 0.525, 0.535);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== perlage mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "perlage"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = perlage(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u), mp(m + 8u), mp(m + 9u), mp(m + 10u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 11u), mp(m + 12u));
+	let v8 = mp(m + 13u) * x7;
+	let v9 = mp(m + 14u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 15u), mp(m + 16u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 17u);
+	s15.tint = mp3(m + 20u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 0.036000002, 0.031000001, 0.023500001, 0.0035, 1900.0, 800.0, 0.6, 0.12, 0.03, 0.03, 0.35, 17.0, 0.13, 0.4, 0.07, 0.4, 0.52, 0.525, 0.535, 1.0, 1.0, 1.0]
+[]
+--- library of perlage
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+fn perlage(s: ptr<function, Sh>, N: vec3f, S: f32, ROW: f32, R: f32, jit: f32, f1: f32, f2: f32, w1: f32, k: f32, dish: f32, tilt: f32) -> Finish {
+	let p = pat_pos(s); var c = vec2f(0.); var best = -1.; var hh = vec3f(.5); let j0 = floor(p.y / ROW);
+	for (var j = -1; j <= 1; j++) {
+		let row = j0 + f32(j); let off = (row - 2. * floor(row * .5)) * .5 * S; let i0 = floor((p.x - off) / S);
+		for (var i = -1; i <= 1; i++) {
+			let id = vec2f(i0 + f32(i), row); let h = h23(id, 21u);
+			let q = vec2f((id.x + .5) * S + off, (row + .5) * ROW) + (h.xy - .5) * jit;
+			// each spot is laid over the one before, row by row
+			let score = select(0., 1. + f32(j) * .3 + f32(i) * .1, distance(p.xy, q) < R);
+			if (score > best) { best = score; c = q; hh = h; }
+		}
+	}
+	let q = p.xy - c; let d = length(q); let e = q / max(d, 1e-5);
+	var o: Finish; o.T = pat_dir(s, vec3f(-e.y, e.x, 0.));
+	let g = n1(d * f1 + hh.x * 900.) * w1 + n1(d * f2 + hh.y * 500.) * (1. - w1);
+	o.N = normalize(N + pat_dir(s, vec3f(e * (g * k + dish * smoothstep(R * .6, R, d)) + (hh.yz - .5) * tilt, 0.)));
+	return o;
+}
+=== plate_flank mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 1.7);
+	let v7 = 0.2 * x6;
+	let v8 = 0.14 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.79, 0.775, 0.75);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== plate_flank mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.011, 0.7, 0.35, 1.7, 0.2, 0.14, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+=== plate_flank mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 17.0);
+	let v7 = 0.2 * x6;
+	let v8 = 0.14 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.79, 0.775, 0.75);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== plate_flank mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.0011, 0.7, 0.35, 17.0, 0.2, 0.14, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+--- library of plate_flank
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== geneva_stripes mm=1 inline=true uses=1026 edge=0.085 libs={"edge_finish", "edges", "geneva", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = geneva(s, (*s).N, 0.5585993, 0.62, 1.3, 165.0, 70.0, 0.6, 0.075, 0.12);
+	let v2 = x1.N;
+	let v3 = x1.T;
+	let x4 = edge_chamfer(s, 0.085);
+	let v5 = x4.N;
+	let v6 = x4.w;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.11 * x7;
+	let v9 = 0.28 * x7;
+	let x10 = edge_finish(v2, v3, vec2f(v8, v9), v5, v6, 0.06, 0.0, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.79, 0.775, 0.75);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== geneva_stripes mm=1 inline=false uses=1026 edge=0.085 libs={"edge_finish", "edges", "geneva", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = geneva(s, (*s).N, mp(m + 0u), mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u));
+	let v2 = x1.N;
+	let v3 = x1.T;
+	let x4 = edge_chamfer(s, mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.w;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v2, v3, vec2f(v8, v9), v5, v6, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.5585993, 0.62, 1.3, 165.0, 70.0, 0.6, 0.075, 0.12, 0.085, 0.35, 1.7, 0.11, 0.28, 0.06, 0.0, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+=== geneva_stripes mm=0.1 inline=true uses=1026 edge=0.0085 libs={"edge_finish", "edges", "geneva", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = geneva(s, (*s).N, 0.5585993, 0.062000003, 0.13, 1650.0, 700.0, 0.6, 0.075, 0.12);
+	let v2 = x1.N;
+	let v3 = x1.T;
+	let x4 = edge_chamfer(s, 0.0085);
+	let v5 = x4.N;
+	let v6 = x4.w;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.11 * x7;
+	let v9 = 0.28 * x7;
+	let x10 = edge_finish(v2, v3, vec2f(v8, v9), v5, v6, 0.06, 0.0, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.79, 0.775, 0.75);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== geneva_stripes mm=0.1 inline=false uses=1026 edge=0.0085 libs={"edge_finish", "edges", "geneva", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = geneva(s, (*s).N, mp(m + 0u), mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), mp(m + 7u));
+	let v2 = x1.N;
+	let v3 = x1.T;
+	let x4 = edge_chamfer(s, mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.w;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v2, v3, vec2f(v8, v9), v5, v6, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.5585993, 0.062000003, 0.13, 1650.0, 700.0, 0.6, 0.075, 0.12, 0.0085, 0.35, 17.0, 0.11, 0.28, 0.06, 0.0, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+--- library of geneva_stripes
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn geneva(s: ptr<function, Sh>, N: vec3f, dir: f32, W: f32, R: f32, f1: f32, f2: f32, w1: f32, k: f32, dish: f32) -> Finish {
+	let p = pat_pos(s); let along = vec2f(cos(dir), sin(dir)); let across = vec2f(-along.y, along.x);
+	let v = dot(p.xy, across); let u = dot(p.xy, along); let n = floor(v / W); let x = (v / W - n - .5) * 2.;
+	// every stripe is one pass of the wheel: arcs of fine scratches on a shallow dished band
+	let dx = sqrt(max(0., R * R - x * x * W * W)); let g2 = normalize(vec2f(x * W * .5, R));
+	var o: Finish; o.T = pat_dir(s, vec3f(normalize(across * g2.y + along * g2.x), 0.));
+	let g = n1((u - dx) * f1 + n * 37.) * w1 + n1((u - dx) * f2 + n * 11.) * (1. - w1);
+	o.N = normalize(N + pat_dir(s, vec3f(across * (-x) * dish + along * g * k, 0.)));
+	return o;
+}
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== bridge_flank mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 1.7);
+	let v7 = 0.2 * x6;
+	let v8 = 0.14 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.79, 0.775, 0.75);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== bridge_flank mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.011, 0.7, 0.35, 1.7, 0.2, 0.14, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+=== bridge_flank mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let x6 = gloss_drift(s, 0.35, 17.0);
+	let v7 = 0.2 * x6;
+	let v8 = 0.14 * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = vec3f(0.79, 0.775, 0.75);
+	s14.tint = vec3f(1.0, 1.0, 1.0);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params []
+[]
+=== bridge_flank mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let v4 = pat_dir(s, vec3f(0., 0., 1.));
+	let v5 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 1u));
+	let x6 = gloss_drift(s, mp(m + 2u), mp(m + 3u));
+	let v7 = mp(m + 4u) * x6;
+	let v8 = mp(m + 5u) * x6;
+	let x9 = edge_finish(v2, v4, vec2f(v7, v8), v2, v3, mp(m + 6u), mp(m + 7u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v10 = x9.N;
+	let v11 = x9.T;
+	let v12 = x9.r.x;
+	let v13 = x9.r.y;
+	var s14 = surf_new(v10);
+	s14.base = mp3(m + 8u);
+	s14.tint = mp3(m + 11u);
+	s14.T = v11;
+	s14.metallic = 1.;
+	s14.r = vec2f(v12, v13);
+	return s14;
+}
+params [0.0011, 0.7, 0.35, 17.0, 0.2, 0.14, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+--- library of bridge_flank
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== anglage mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 1.7);
+	let v5 = 0.05 * x4;
+	let v6 = 0.05 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.79, 0.775, 0.75);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== anglage mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.011, 0.35, 1.7, 0.05, 0.05, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+=== anglage mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 17.0);
+	let v5 = 0.05 * x4;
+	let v6 = 0.05 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.79, 0.775, 0.75);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== anglage mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.0011, 0.35, 17.0, 0.05, 0.05, 0.07, 0.4, 0.79, 0.775, 0.75, 1.0, 1.0, 1.0]
+[]
+--- library of anglage
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== blued_steel mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 150.0, 61.0, 0.6, 0.0, 7.0, 0.0, false, 190.0, 83.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = pat_dir(s, vec3f(0., 0., 1.));
+	let v9 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let v10 = mix(0.075, 0.11, clamp(v9, 0., 1.));
+	let v11 = 0.075 * x7;
+	let v12 = v10 * x7;
+	let x13 = edge_finish(v5, v6, vec2f(v11, v12), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v14 = x13.N;
+	let v15 = x13.T;
+	let v16 = x13.r.x;
+	let v17 = x13.r.y;
+	var s18 = surf_new(v14);
+	s18.base = vec3f(0.03, 0.078, 0.31);
+	s18.tint = vec3f(1.0, 1.0, 1.0);
+	s18.T = v15;
+	s18.metallic = 1.;
+	s18.r = vec2f(v16, v17);
+	return s18;
+}
+params []
+[]
+=== blued_steel mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = pat_dir(s, vec3f(0., 0., 1.));
+	let v9 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 12u));
+	let v10 = mix(mp(m + 13u), mp(m + 14u), clamp(v9, 0., 1.));
+	let v11 = mp(m + 11u) * x7;
+	let v12 = v10 * x7;
+	let x13 = edge_finish(v5, v6, vec2f(v11, v12), v2, v3, mp(m + 15u), mp(m + 16u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v14 = x13.N;
+	let v15 = x13.T;
+	let v16 = x13.r.x;
+	let v17 = x13.r.y;
+	var s18 = surf_new(v14);
+	s18.base = mp3(m + 17u);
+	s18.tint = mp3(m + 20u);
+	s18.T = v15;
+	s18.metallic = 1.;
+	s18.r = vec2f(v16, v17);
+	return s18;
+}
+params [0.011, 150.0, 61.0, 0.6, 0.0, 7.0, 0.0, 190.0, 83.0, 0.35, 1.7, 0.075, 0.7, 0.075, 0.11, 0.07, 0.4, 0.03, 0.078, 0.31, 1.0, 1.0, 1.0]
+[]
+=== blued_steel mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 1500.0, 610.0, 0.6, 0.0, 7.0, 0.0, false, 1900.0, 830.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = pat_dir(s, vec3f(0., 0., 1.));
+	let v9 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	let v10 = mix(0.075, 0.11, clamp(v9, 0., 1.));
+	let v11 = 0.075 * x7;
+	let v12 = v10 * x7;
+	let x13 = edge_finish(v5, v6, vec2f(v11, v12), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v14 = x13.N;
+	let v15 = x13.T;
+	let v16 = x13.r.x;
+	let v17 = x13.r.y;
+	var s18 = surf_new(v14);
+	s18.base = vec3f(0.03, 0.078, 0.31);
+	s18.tint = vec3f(1.0, 1.0, 1.0);
+	s18.T = v15;
+	s18.metallic = 1.;
+	s18.r = vec2f(v16, v17);
+	return s18;
+}
+params []
+[]
+=== blued_steel mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = pat_dir(s, vec3f(0., 0., 1.));
+	let v9 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 12u));
+	let v10 = mix(mp(m + 13u), mp(m + 14u), clamp(v9, 0., 1.));
+	let v11 = mp(m + 11u) * x7;
+	let v12 = v10 * x7;
+	let x13 = edge_finish(v5, v6, vec2f(v11, v12), v2, v3, mp(m + 15u), mp(m + 16u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v14 = x13.N;
+	let v15 = x13.T;
+	let v16 = x13.r.x;
+	let v17 = x13.r.y;
+	var s18 = surf_new(v14);
+	s18.base = mp3(m + 17u);
+	s18.tint = mp3(m + 20u);
+	s18.T = v15;
+	s18.metallic = 1.;
+	s18.r = vec2f(v16, v17);
+	return s18;
+}
+params [0.0011, 1500.0, 610.0, 0.6, 0.0, 7.0, 0.0, 1900.0, 830.0, 0.35, 17.0, 0.075, 0.7, 0.075, 0.11, 0.07, 0.4, 0.03, 0.078, 0.31, 1.0, 1.0, 1.0]
+[]
+--- library of blued_steel
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_circular(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, wob: f32, wobf: f32, k: f32, flank: bool, f3: f32, f4: f32) -> Finish {
+	let p = pat_pos(s); let r = length(p.xy); let er = vec3f(p.xy / max(r, 1e-5), 0.);
+	var o: Finish; o.T = pat_dir(s, vec3f(-er.y, er.x, 0.));
+	if (flank && abs(pat_inv(s, (*s).Ng).z) <= .7) {
+		o.N = normalize(N + pat_dir(s, vec3f(0., 0., 1.)) * ((n1(p.z * f3) * w1 + n1(p.z * f4) * (1. - w1)) * k));
+	} else {
+		var x = r * f1; if (wob != 0.) { x += wob * n1(atan2(p.y, p.x) * wobf); }
+		o.N = normalize(N + pat_dir(s, er) * ((n1(x) * w1 + n1(r * f2) * (1. - w1)) * k));
+	}
+	return o;
+}
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== ruby mm=1 inline=true uses=8 edge=0.0 libs={}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = vec3f(1.0, 1.0, 1.0);
+	s1.absorb = vec3f(0.18, 7.4, 5.4);
+	s1.ior = 1.768;
+	s1.trans = 1.;
+	s1.r = vec2f(0.0);
+	s1.entry = 0.5;
+	return s1;
+}
+params []
+[]
+=== ruby mm=1 inline=false uses=8 edge=0.0 libs={}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = mp3(m + 0u);
+	s1.absorb = mp3(m + 3u);
+	s1.ior = mp(m + 6u);
+	s1.trans = 1.;
+	s1.r = vec2f(mp(m + 7u));
+	s1.entry = mp(m + 8u);
+	return s1;
+}
+params [1.0, 1.0, 1.0, 0.18, 7.4, 5.4, 1.768, 0.0, 0.5]
+[]
+=== ruby mm=0.1 inline=true uses=8 edge=0.0 libs={}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = vec3f(1.0, 1.0, 1.0);
+	s1.absorb = vec3f(1.8000001, 74.0, 54.0);
+	s1.ior = 1.768;
+	s1.trans = 1.;
+	s1.r = vec2f(0.0);
+	s1.entry = 0.5;
+	return s1;
+}
+params []
+[]
+=== ruby mm=0.1 inline=false uses=8 edge=0.0 libs={}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = mp3(m + 0u);
+	s1.absorb = mp3(m + 3u);
+	s1.ior = mp(m + 6u);
+	s1.trans = 1.;
+	s1.r = vec2f(mp(m + 7u));
+	s1.entry = mp(m + 8u);
+	return s1;
+}
+params [1.0, 1.0, 1.0, 1.8000001, 74.0, 54.0, 1.768, 0.0, 0.5]
+[]
+--- library of ruby
+
+=== hairspring mm=1 inline=true uses=2 edge=0.0 libs={"gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = vec3f(0.7, 0.69, 0.67);
+	s1.tint = vec3f(1.0, 1.0, 1.0);
+	let v2 = pat_dir(s, vec3f(0., 0., 1.));
+	let v3 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	s1.T = v2;
+	s1.metallic = 1.;
+	let x4 = gloss_drift(s, 0.35, 1.7);
+	let v5 = 0.12 * x4;
+	let v6 = 0.12 * x4;
+	s1.r = vec2f(v5, v6);
+	return s1;
+}
+params []
+[]
+=== hairspring mm=1 inline=false uses=2 edge=0.0 libs={"gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = mp3(m + 0u);
+	s1.tint = mp3(m + 3u);
+	let v2 = pat_dir(s, vec3f(0., 0., 1.));
+	let v3 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 6u));
+	s1.T = v2;
+	s1.metallic = 1.;
+	let x4 = gloss_drift(s, mp(m + 7u), mp(m + 8u));
+	let v5 = mp(m + 9u) * x4;
+	let v6 = mp(m + 10u) * x4;
+	s1.r = vec2f(v5, v6);
+	return s1;
+}
+params [0.7, 0.69, 0.67, 1.0, 1.0, 1.0, 0.7, 0.35, 1.7, 0.12, 0.12]
+[]
+=== hairspring mm=0.1 inline=true uses=2 edge=0.0 libs={"gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = vec3f(0.7, 0.69, 0.67);
+	s1.tint = vec3f(1.0, 1.0, 1.0);
+	let v2 = pat_dir(s, vec3f(0., 0., 1.));
+	let v3 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > 0.7);
+	s1.T = v2;
+	s1.metallic = 1.;
+	let x4 = gloss_drift(s, 0.35, 17.0);
+	let v5 = 0.12 * x4;
+	let v6 = 0.12 * x4;
+	s1.r = vec2f(v5, v6);
+	return s1;
+}
+params []
+[]
+=== hairspring mm=0.1 inline=false uses=2 edge=0.0 libs={"gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	var s1 = surf_new((*s).N);
+	s1.base = mp3(m + 0u);
+	s1.tint = mp3(m + 3u);
+	let v2 = pat_dir(s, vec3f(0., 0., 1.));
+	let v3 = select(0., 1., abs(pat_inv(s, (*s).Ng).z) > mp(m + 6u));
+	s1.T = v2;
+	s1.metallic = 1.;
+	let x4 = gloss_drift(s, mp(m + 7u), mp(m + 8u));
+	let v5 = mp(m + 9u) * x4;
+	let v6 = mp(m + 10u) * x4;
+	s1.r = vec2f(v5, v6);
+	return s1;
+}
+params [0.7, 0.69, 0.67, 1.0, 1.0, 1.0, 0.7, 0.35, 17.0, 0.12, 0.12]
+[]
+--- library of hairspring
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== gold mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 1.7);
+	let v5 = 0.06 * x4;
+	let v6 = 0.06 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(1.0, 0.74, 0.36);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== gold mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.011, 0.35, 1.7, 0.06, 0.06, 0.07, 0.4, 1.0, 0.74, 0.36, 1.0, 1.0, 1.0]
+[]
+=== gold mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 17.0);
+	let v5 = 0.06 * x4;
+	let v6 = 0.06 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(1.0, 0.74, 0.36);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== gold mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.0011, 0.35, 17.0, 0.06, 0.06, 0.07, 0.4, 1.0, 0.74, 0.36, 1.0, 1.0, 1.0]
+[]
+--- library of gold
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== steel_wheel mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 210.0, 95.0, 0.55, 3.0, 9.0, 0.075, false, 190.0, 83.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 1.7);
+	let v8 = 0.085 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.69, 0.685, 0.675);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== steel_wheel mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 210.0, 95.0, 0.55, 3.0, 9.0, 0.075, 190.0, 83.0, 0.35, 1.7, 0.085, 0.34, 0.07, 0.4, 0.69, 0.685, 0.675, 1.0, 1.0, 1.0]
+[]
+=== steel_wheel mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, 2100.0, 950.0, 0.55, 3.0, 9.0, 0.075, false, 1900.0, 830.0);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.35, 17.0);
+	let v8 = 0.085 * x7;
+	let v9 = 0.34 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.69, 0.685, 0.675);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== steel_wheel mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "grain_circular", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = grain_circular(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u), mp(m + 5u), mp(m + 6u), false, mp(m + 7u), mp(m + 8u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 9u), mp(m + 10u));
+	let v8 = mp(m + 11u) * x7;
+	let v9 = mp(m + 12u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 13u), mp(m + 14u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 15u);
+	s15.tint = mp3(m + 18u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 2100.0, 950.0, 0.55, 3.0, 9.0, 0.075, 1900.0, 830.0, 0.35, 17.0, 0.085, 0.34, 0.07, 0.4, 0.69, 0.685, 0.675, 1.0, 1.0, 1.0]
+[]
+--- library of steel_wheel
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn grain_circular(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, wob: f32, wobf: f32, k: f32, flank: bool, f3: f32, f4: f32) -> Finish {
+	let p = pat_pos(s); let r = length(p.xy); let er = vec3f(p.xy / max(r, 1e-5), 0.);
+	var o: Finish; o.T = pat_dir(s, vec3f(-er.y, er.x, 0.));
+	if (flank && abs(pat_inv(s, (*s).Ng).z) <= .7) {
+		o.N = normalize(N + pat_dir(s, vec3f(0., 0., 1.)) * ((n1(p.z * f3) * w1 + n1(p.z * f4) * (1. - w1)) * k));
+	} else {
+		var x = r * f1; if (wob != 0.) { x += wob * n1(atan2(p.y, p.x) * wobf); }
+		o.N = normalize(N + pat_dir(s, er) * ((n1(x) * w1 + n1(r * f2) * (1. - w1)) * k));
+	}
+	return o;
+}
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== glucydur_bevel mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 1.7);
+	let v5 = 0.05 * x4;
+	let v6 = 0.05 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.945, 0.665, 0.445);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== glucydur_bevel mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.011, 0.35, 1.7, 0.05, 0.05, 0.07, 0.4, 0.945, 0.665, 0.445, 1.0, 1.0, 1.0]
+[]
+=== glucydur_bevel mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, 0.35, 17.0);
+	let v5 = 0.05 * x4;
+	let v6 = 0.05 * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = vec3f(0.945, 0.665, 0.445);
+	s12.tint = vec3f(1.0, 1.0, 1.0);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params []
+[]
+=== glucydur_bevel mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = gloss_drift(s, mp(m + 1u), mp(m + 2u));
+	let v5 = mp(m + 3u) * x4;
+	let v6 = mp(m + 4u) * x4;
+	let x7 = edge_finish(v2, vec3f(0.), vec2f(v5, v6), v2, v3, mp(m + 5u), mp(m + 6u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v8 = x7.N;
+	let v9 = x7.T;
+	let v10 = x7.r.x;
+	let v11 = x7.r.y;
+	var s12 = surf_new(v8);
+	s12.base = mp3(m + 7u);
+	s12.tint = mp3(m + 10u);
+	s12.T = v9;
+	s12.metallic = 1.;
+	s12.r = vec2f(v10, v11);
+	return s12;
+}
+params [0.0011, 0.35, 17.0, 0.05, 0.05, 0.07, 0.4, 0.945, 0.665, 0.445, 1.0, 1.0, 1.0]
+[]
+--- library of glucydur_bevel
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+=== sunray_dial mm=1 inline=true uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "sunray"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = sunray(s, v2, 520.0, 210.0, 0.6, 0.05);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.0, 1.7);
+	let v8 = 0.16 * x7;
+	let v9 = 0.42 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.3, 0.31, 0.335);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== sunray_dial mm=1 inline=false uses=1026 edge=0.011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "sunray"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = sunray(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 5u), mp(m + 6u));
+	let v8 = mp(m + 7u) * x7;
+	let v9 = mp(m + 8u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 9u), mp(m + 10u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 11u);
+	s15.tint = mp3(m + 14u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.011, 520.0, 210.0, 0.6, 0.05, 0.0, 1.7, 0.16, 0.42, 0.07, 0.4, 0.3, 0.31, 0.335, 1.0, 1.0, 1.0]
+[]
+=== sunray_dial mm=0.1 inline=true uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "sunray"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, 0.0011);
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = sunray(s, v2, 520.0, 210.0, 0.6, 0.05);
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, 0.0, 17.0);
+	let v8 = 0.16 * x7;
+	let v9 = 0.42 * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, 0.07, 0.4, pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = vec3f(0.3, 0.31, 0.335);
+	s15.tint = vec3f(1.0, 1.0, 1.0);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params []
+[]
+=== sunray_dial mm=0.1 inline=false uses=1026 edge=0.0011 libs={"edge_finish", "edges", "gloss_drift", "pattern", "sunray"}
+fn mat_@@(s: ptr<function, Sh>, m: u32) -> Surf {
+	let x1 = edge_round(s, mp(m + 0u));
+	let v2 = x1.N;
+	let v3 = x1.w;
+	let x4 = sunray(s, v2, mp(m + 1u), mp(m + 2u), mp(m + 3u), mp(m + 4u));
+	let v5 = x4.N;
+	let v6 = x4.T;
+	let x7 = gloss_drift(s, mp(m + 5u), mp(m + 6u));
+	let v8 = mp(m + 7u) * x7;
+	let v9 = mp(m + 8u) * x7;
+	let x10 = edge_finish(v5, v6, vec2f(v8, v9), v2, v3, mp(m + 9u), mp(m + 10u), pat_dir(s, vec3f(0., 0., 1.)));
+	let v11 = x10.N;
+	let v12 = x10.T;
+	let v13 = x10.r.x;
+	let v14 = x10.r.y;
+	var s15 = surf_new(v11);
+	s15.base = mp3(m + 11u);
+	s15.tint = mp3(m + 14u);
+	s15.T = v12;
+	s15.metallic = 1.;
+	s15.r = vec2f(v13, v14);
+	return s15;
+}
+params [0.0011, 520.0, 210.0, 0.6, 0.05, 0.0, 17.0, 0.16, 0.42, 0.07, 0.4, 0.3, 0.31, 0.335, 1.0, 1.0, 1.0]
+[]
+--- library of sunray_dial
+struct Polish { N: vec3f, T: vec3f, r: vec2f }
+fn edge_finish(N: vec3f, T: vec3f, r: vec2f, eN: vec3f, w: f32, er: f32, ramp: f32, axis: vec3f) -> Polish {
+	var o: Polish; o.N = N; o.T = T; o.r = r;
+	if (w > 0.) {
+		var k = w; if (ramp > 0.) { k = smoothstep(0., ramp, w); } else { o.T = axis; }
+		o.N = normalize(mix(N, eN, k)); o.r = mix(r, vec2f(er), w);
+	}
+	return o;
+}
+
+// Sharp edges near a triangle, found once per mesh. Machined corners are never perfectly sharp; a polished chamfer is wider.
+struct Edge { N: vec3f, near: f32, w: f32 }
+fn hv3(i: u32) -> vec3f { return vec3f(bitcast<f32>(heap[i]), bitcast<f32>(heap[i + 1u]), bitcast<f32>(heap[i + 2u])); }
+fn edge_round(s: ptr<function, Sh>, radius: f32) -> Edge {
+	var o: Edge; o.N = (*s).N; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let n = normalize((*s).N * (*s).o2w); let p = (*s).Po;
+	var best = n;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab); let w = 1. - gap / radius;
+		if (w > o.w) { o.w = w; best = normalize(mix(select(ng, best, dot(best, ng) > .98), normalize(ng + hv3(e + 6u)), w)); }
+	}
+	if (o.w > 0.) { o.N = normalize((*s).o2w * best); }
+	return o;
+}
+fn edge_chamfer(s: ptr<function, Sh>, width: f32) -> Edge {
+	var o: Edge; o.N = (*s).Ng; o.w = 0.; o.near = 1e3;
+	let tab = heap[(*s).mesh + 6u]; if (tab == 0u) { return o; }
+	let at = heap[tab + 1u + (*s).tri]; let end = heap[tab + 2u + (*s).tri]; let list = heap[tab];
+	let ng = normalize((*s).Ng * (*s).o2w); let p = (*s).Po; var slope = ng;
+	for (var i = at; i < end; i++) {
+		let e = heap[list + i]; let a = hv3(e); let ab = hv3(e + 3u);
+		let gap = distance(p, a + clamp(dot(p - a, ab) * bitcast<f32>(heap[e + 9u]), 0., 1.) * ab);
+		if (gap < o.near) { o.near = gap; let no = hv3(e + 6u); let c = dot(ng, no); slope = select(normalize(ng + no), no, c > .55 && c < .95); }
+	}
+	if (o.near < width) { o.w = smoothstep(width, width * .9, o.near); o.N = normalize((*s).o2w * slope); }
+	return o;
+}
+fn fbm2(p: vec2f) -> f32 { return n2(p) * .55 + n2(p * 2.03 + 11.) * .28 + n2(p * 4.1 + 5.) * .17; }
+
+struct Finish { N: vec3f, T: vec3f }
+fn gloss_drift(s: ptr<function, Sh>, amount: f32, scale: f32) -> f32 { let p = pat_pos(s); return 1. + amount * fbm2(p.xy * scale + p.z); }
+
+fn h11(x: f32) -> f32 { let u = mixh(u32(i32(floor(x)) + 70000)); return f32(u >> 8u) / 16777216.; }
+fn h23(p: vec2f, k: u32) -> vec3f {
+	let a = mixh((u32(i32(floor(p.x)) + 30000) * 73856093u) ^ (u32(i32(floor(p.y)) + 30000) * 19349663u) ^ (k * 83492791u));
+	let b = mixh(a + 0x9e3779b9u); let c = mixh(b + 0x7f4a7c15u);
+	return vec3f(f32(a >> 8u), f32(b >> 8u), f32(c >> 8u)) / 16777216.;
+}
+fn mixh(v: u32) -> u32 { var x = v; x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
+fn n1(x: f32) -> f32 { let i = floor(x); var f = x - i; f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f) - .5; }
+fn n2(p: vec2f) -> f32 {
+	let i = floor(p); var f = p - i; f = f * f * (3. - 2. * f);
+	return mix(mix(h23(i, 7u).x, h23(i + vec2f(1., 0.), 7u).x, f.x), mix(h23(i + vec2f(0., 1.), 7u).x, h23(i + 1., 7u).x, f.x), f.y) - .5;
+}
+// Finishes live in their own space: the frame of the lathe, not of the finished part.
+fn pat_pos(s: ptr<function, Sh>) -> vec3f { return insts[(*s).inst].tex * vec4f((*s).Po, 1.); }
+fn pat_mat(s: ptr<function, Sh>) -> mat3x3f { let t = insts[(*s).inst].tex; return mat3x3f(normalize(t[0]), normalize(t[1]), normalize(t[2])); }
+fn pat_dir(s: ptr<function, Sh>, v: vec3f) -> vec3f { return (*s).o2w * (v * pat_mat(s)); } // pattern to world
+fn pat_inv(s: ptr<function, Sh>, v: vec3f) -> vec3f { return pat_mat(s) * (v * (*s).o2w); } // world to pattern
+fn sunray(s: ptr<function, Sh>, N: vec3f, f1: f32, f2: f32, w1: f32, k: f32) -> Finish {
+	let p = pat_pos(s); let er = vec3f(p.xy / max(length(p.xy), 1e-5), 0.); let a = atan2(p.y, p.x);
+	var o: Finish; o.T = pat_dir(s, er);
+	o.N = normalize(N + pat_dir(s, vec3f(-er.y, er.x, 0.)) * ((n1(a * f1) * w1 + n1(a * f2 + 3.) * (1. - w1)) * k));
+	return o;
+}

@@ -1,0 +1,6 @@
+{
+	"mcpServers": {
+		"rust3d": { "command": "target/release/r3d.exe", "args": ["mcp"] },
+		"rust3d-window": { "command": "target/release/r3d.exe", "args": ["mcp", "--bridge"] }
+	}
+}

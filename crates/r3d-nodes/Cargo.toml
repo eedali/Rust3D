@@ -1,0 +1,31 @@
+[package]
+name = "r3d-nodes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+r3d-core.workspace = true
+anyhow.workspace = true
+bytemuck.workspace = true
+exr.workspace = true
+glam.workspace = true
+image.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+naga = { workspace = true, features = ["wgsl-in"] }
+r3d-eval.workspace = true
+r3d-geom.workspace = true
+r3d-gpu.workspace = true
+r3d-render.workspace = true
+
+[lints]
+workspace = true

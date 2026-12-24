@@ -1,0 +1,122 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/eedali/Rust3D"
+
+[workspace.dependencies]
+r3d-derive = { path = "crates/r3d-derive" }
+r3d-core = { path = "crates/r3d-core" }
+r3d-geom = { path = "crates/r3d-geom" }
+r3d-anim = { path = "crates/r3d-anim" }
+r3d-nodes = { path = "crates/r3d-nodes" }
+r3d-geonodes = { path = "crates/r3d-geonodes" }
+r3d-eval = { path = "crates/r3d-eval" }
+r3d-rig = { path = "crates/r3d-rig" }
+r3d-sim = { path = "crates/r3d-sim" }
+r3d-gpu = { path = "crates/r3d-gpu" }
+r3d-render = { path = "crates/r3d-render" }
+r3d-paint = { path = "crates/r3d-paint" }
+r3d-2d = { path = "crates/r3d-2d" }
+r3d-comp = { path = "crates/r3d-comp" }
+r3d-io = { path = "crates/r3d-io" }
+r3d-video = { path = "crates/r3d-video" }
+r3d-track = { path = "crates/r3d-track" }
+r3d-mcp = { path = "crates/r3d-mcp" }
+r3d-addon = { path = "crates/r3d-addon" }
+r3d-ui = { path = "crates/r3d-ui" }
+
+anyhow = "1"
+base64 = "0.23"
+bytemuck = { version = "1", features = ["derive", "extern_crate_alloc", "min_const_generics"] }
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu", "default_fonts", "persistence"] }
+egui = { version = "0.38.1", features = ["serde"] }
+egui-wgpu = { version = "0.38.1", default-features = false }
+egui_dock = { version = "0.23", features = ["serde"] }
+egui-phosphor = "0.15"
+claxon = "0.4"
+clipper2-rust = "2.0"
+cpal = "0.17"
+exr = "1.74"
+faer = { version = "0.24", default-features = false, features = ["std", "rayon"] }
+fontdb = "0.24"
+glam = { version = "0.34", features = ["serde", "bytemuck"] }
+half = { version = "2.7", features = ["bytemuck"] }
+harfrust = "0.16"
+i_overlay = "9.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "tga", "bmp", "hdr", "tiff"] }
+lewton = "0.10"
+libloading = "0.8"
+log = "0.4"
+mimalloc = { version = "0.1.52", default-features = false }
+naga = "30.0"
+manifold-rust = { version = "0.19", features = ["parallel"] }
+meshopt = "0.7"
+lyon_tessellation = "1.0"
+parking_lot = "0.12"
+png = "0.18"
+flate2 = "1.1"
+pollster = "0.4"
+# deterministic: the same bits on every machine and in every run
+rapier3d = { version = "0.36.1", features = ["enhanced-determinism"] }
+rayon = "1.12"
+rfd = { version = "0.18", default-features = false }
+robust = "1.2"
+rustc-hash = "2"
+schemars = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+skrifa = "0.50"
+thiserror = "2"
+ttf-parser = "0.25"
+svgtypes = "0.16"
+unicode-bidi = "0.3"
+unicode-linebreak = "0.1"
+unicode-segmentation = "1.14"
+tiny-skia-path = "0.12"
+usvg = { version = "0.51", default-features = false, features = ["text"] }
+wgpu = "30.0"
+zstd = "0.13"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+many_single_char_names = "allow"
+needless_range_loop = "allow"
+excessive_precision = "allow"
+module_inception = "allow"
+
+# Debug builds must stay usable on real scenes: our code lightly optimised, dependencies fully.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.dev.build-override]
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+debug = "line-tables-only"
+panic = "unwind"
+
+# Fast to build, nearly release speed: what agents and tests use for rendering work.
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 256
+incremental = true
+debug = false

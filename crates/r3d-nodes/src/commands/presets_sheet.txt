@@ -1,0 +1,120 @@
+Clay
+Crackle Glaze
+Porcelain
+Terracotta
+Burlap
+Carbon Fiber
+Carpet
+Cotton
+Denim
+Silk
+Velvet
+Wool Knit
+Bottle Glass
+Clear Glass
+Diamond
+Emerald
+Frosted Glass
+Ice
+Ruby
+Soap Bubble
+Cracked Mud
+Moss
+Sand
+Snow
+Soil
+Black Leather
+Brown Leather
+Reptile Scales
+Suede
+Hologram
+Molten Lava
+Neon
+Screen
+Honey
+Mercury
+Milk
+Water
+Asphalt
+Ceramic Tiles
+Concrete
+Plaster
+Polished Concrete
+Red Brick
+Aged Brass
+Anodized Blue
+Bronze Statue
+Brushed Aluminium
+Cast Iron
+Chrome
+Copper
+Copper Patina
+Damascus Steel
+Galvanized Steel
+Gold
+Gold Leaf
+Hammered Metal
+Heavy Rust
+Rusty Iron
+Silver
+Stainless Steel
+Tempered Steel
+Bone
+Chocolate
+Leaf
+Paper
+Skin
+Wax
+Car Paint
+Chipped Paint
+Gloss Enamel
+Pearl Paint
+Powder Coat
+Glossy Plastic
+Matte Plastic
+Rubber
+Translucent Plastic
+Black Marble
+Cobblestone
+Granite
+Green Marble
+Jade
+Lava Rock
+Obsidian
+Sandstone
+Slate
+Terrazzo
+Travertine
+White Marble
+Halftone
+Toon
+Toon Skin
+Wireframe
+X-Ray
+Bark
+Cork
+Oak
+Parquet
+Pine
+Varnished Mahogany
+Walnut
+Weathered Wood
+black_polish
+escape_wheel
+pallet_fork
+steel_flank
+gilt_wheel
+gilt_flank
+glucydur
+perlage
+plate_flank
+geneva_stripes
+bridge_flank
+anglage
+blued_steel
+ruby
+hairspring
+gold
+steel_wheel
+glucydur_bevel
+sunray_dial

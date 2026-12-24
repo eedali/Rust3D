@@ -1,0 +1,34 @@
+//! Pictures: path tracer, denoising, film response, output.
+pub mod bake;
+pub mod color;
+pub mod denoise;
+pub mod edit;
+pub mod film;
+pub mod finisher;
+mod fuse;
+pub mod grain;
+pub mod heap;
+pub mod ink;
+pub mod job;
+pub mod live;
+pub mod kernel;
+pub mod passes;
+pub mod picture;
+pub mod portrait;
+pub mod scene;
+pub mod share;
+pub mod skin;
+pub mod sky;
+pub mod soft;
+pub mod steady;
+pub mod studio;
+pub mod tables;
+pub mod tracer;
+pub mod view;
+
+pub use studio::{RenderJob, Studio, register};
+pub use finisher::register_finisher;
+pub use job::{Event, Output, Request, Times};
+pub use tracer::{Job, Layers, Ray, Rays, Session, Session as TraceSession, Tracer};
+pub use r3d_eval as eval;
+pub use r3d_gpu::Gpu;

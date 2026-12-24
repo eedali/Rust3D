@@ -1,0 +1,40 @@
+[package]
+name = "r3d-2d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Drawings: raster, vector, text, SVG, callouts, motion graphics"
+
+[dependencies]
+r3d-core.workspace = true
+r3d-geom.workspace = true
+r3d-eval.workspace = true
+r3d-anim.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+bytemuck.workspace = true
+fontdb.workspace = true
+glam.workspace = true
+harfrust.workspace = true
+i_overlay.workspace = true
+image.workspace = true
+log.workspace = true
+lyon_tessellation.workspace = true
+parking_lot.workspace = true
+png.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+skrifa.workspace = true
+svgtypes.workspace = true
+tiny-skia-path.workspace = true
+unicode-bidi.workspace = true
+unicode-linebreak.workspace = true
+unicode-segmentation.workspace = true
+usvg.workspace = true
+
+[lints]
+workspace = true
