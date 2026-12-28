@@ -136,7 +136,7 @@ arrangement; only the shortcuts are the usual ones.
 - *The reference* in comments and tests is the studio whose `.blend` files are read and written here. How it behaves was learned by
   running it and measuring from outside (`tools/README.md`), never from its sources.
 - Tabs, long lines are fine, few and short comments that say why, English everywhere in the repository. Texts for people
-  go through `tr()` in the interface; Turkish lives in one table, `r3d-ui/src/tr.txt` (its head has the terms to keep to).
+  go through `tr()` in the interface; Turkish and German live in one table each, `tr.txt` and `de.txt` in `r3d-ui/src` (the head has the terms to keep to).
   Sentences with values are templates: `trf("{} of {} vertices", ..)`; errors are translated where they are shown,
   `message()`; a word that means something else in one place has a line for it, `tr_in()`; names of nodes and sockets stay
   English, `node()`. `cargo test -p r3d texts` lists what has no translation and what was drawn without asking for one.

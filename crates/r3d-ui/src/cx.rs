@@ -17,7 +17,7 @@ use std::time::Instant;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
-	/// 0 = English, 1 = Turkish
+	/// 0 = English, the others as in `i18n::LANGUAGES`
 	pub language: Option<u8>,
 	pub scale: f32,
 	/// Orbit round the selection instead of the middle of the view

@@ -220,7 +220,7 @@ impl NodeEditor {
 				crate::widgets::menu(ui, tr(m), |ui| match m {
 					"View" => self.view_menu(cx, ui),
 					"Add" => {
-						if ui.add(Button::new(format!("{}  {}", icon::MAGNIFYING_GLASS, tr("Search..."))).shortcut_text("Shift+A")).clicked() {
+						if ui.add(Button::new(format!("{}  {}", icon::MAGNIFYING_GLASS, tr("Search..."))).shortcut_text(crate::widgets::key_names("Shift+A"))).clicked() {
 							cx.invoke("node.add");
 							ui.close();
 						}
@@ -261,7 +261,7 @@ impl NodeEditor {
 	}
 	fn view_menu(&mut self, cx: &mut Cx, ui: &mut Ui) {
 		for (t, k, f) in [("Show All", "Home", Some(false)), ("Show Selected", "Numpad .", Some(true))] {
-			if ui.add(Button::new(tr(t)).shortcut_text(RichText::new(k).color(theme::DIM))).clicked() {
+			if ui.add(Button::new(tr(t)).shortcut_text(RichText::new(crate::widgets::key_names(k)).color(theme::DIM))).clicked() {
 				self.fit = f;
 				ui.close();
 			}
@@ -280,7 +280,7 @@ impl NodeEditor {
 			crate::widgets::check(ui, &mut self.sight.back, tr("Viewer as Backdrop"));
 			ui.add_enabled_ui(self.sight.back, |ui| {
 				for (t, k, z) in [("Zoom Backdrop In", "Alt+V", 1.2), ("Zoom Backdrop Out", "V", 1.0 / 1.2), ("Fit Backdrop", "Alt+Home", 0.0)] {
-					if ui.add(Button::new(tr(t)).shortcut_text(RichText::new(k).color(theme::DIM))).clicked() {
+					if ui.add(Button::new(tr(t)).shortcut_text(RichText::new(crate::widgets::key_names(k)).color(theme::DIM))).clicked() {
 						if z == 0.0 { self.sight.fit() } else { self.sight.step(z) }
 						ui.close();
 					}

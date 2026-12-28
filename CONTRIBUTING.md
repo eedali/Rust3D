@@ -37,7 +37,7 @@ They are at the end of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The most im
 - Everything a person can do is a command with described parameters. A button that does something no command can do is a bug.
 - New settings must be reachable by a property path, because panels, keys, drivers and agents only know paths.
 - Every fix gets a test that failed before it. Numeric code gets a test against something known.
-- Texts for people go through `tr()`. Every text needs a line in `crates/r3d-ui/src/tr.txt`; when you do not speak the language,
+- Texts for people go through `tr()`. Every text needs a line in `tr.txt` and `de.txt` in `crates/r3d-ui/src`; when you do not speak the language,
   say so in the pull request and leave the line to others.
 - No new dependency without a permissive licence.
 

@@ -5,6 +5,9 @@ still change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- German, beside English and Turkish: Preferences > Interface > Language
+
 ## [0.2.1] - 2026-12-28
 
 ### Fixed

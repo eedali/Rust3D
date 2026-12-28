@@ -123,7 +123,7 @@ impl CanvasEditor {
 			}
 		}
 		crate::widgets::menu(ui, tr("View"), |ui| {
-			if ui.add(Button::new(tr("Show All")).shortcut_text("Home")).clicked() {
+			if ui.add(Button::new(tr("Show All")).shortcut_text(crate::widgets::key_names("Home"))).clicked() {
 				self.fit = true;
 			}
 			if ui.add(Button::new(tr("Not Turned")).shortcut_text("Numpad 5")).clicked() {

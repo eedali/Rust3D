@@ -19,7 +19,7 @@ impl Editor for Preferences {
 				ui.set_max_width(680.0);
 				panel(ui, "Interface", true, |ui| {
 					labelled(ui, tr("Language"), |ui, _| {
-						if let Some(i) = crate::widgets::segments(ui, i18n::language(), &[(0, "", "English"), (1, "", "Türkçe")]) {
+						if let Some(i) = crate::widgets::segments(ui, i18n::language(), &i18n::LANGUAGES.map(|l| (l.0, "", l.2))) {
 							i18n::set_language(i);
 							cx.prefs.language = Some(i);
 						}
@@ -92,7 +92,7 @@ impl Editor for Shortcuts {
 		}
 		let reg = cx.s.reg.clone();
 		let q = fold(&self.query);
-		let l: Vec<&r3d_core::Command> = reg.iter().filter(|c| q.is_empty() || fold(&format!("{} {} {} {}", c.id, c.label, tr_in("command", c.label), c.keys.join(" "))).contains(&q)).collect();
+		let l: Vec<&r3d_core::Command> = reg.iter().filter(|c| q.is_empty() || fold(&format!("{} {} {} {}", c.id, c.label, tr_in("command", c.label), c.keys.iter().map(|k| format!("{k} {}", crate::widgets::key_names(&keys::shown(&[k])))).collect::<Vec<_>>().join(" "))).contains(&q)).collect();
 		ScrollArea::vertical().auto_shrink(false).show_rows(ui, 20.0, l.len(), |ui, r| {
 			for i in r {
 				let c = l[i];
@@ -102,9 +102,9 @@ impl Editor for Shortcuts {
 					cell(0.42, tr_in("command", c.label).into()).on_hover_text(tr(c.doc));
 					cell(0.28, RichText::new(c.id).color(theme::DIM));
 					let own = cx.prefs.keys.get(c.id).cloned();
-					let t = if self.wait == Some(c.id) { tr("Press a key...").to_string() } else { own.clone().unwrap_or_else(|| {
+					let t = if self.wait == Some(c.id) { tr("Press a key...").to_string() } else { own.as_deref().map(crate::widgets::key_names).unwrap_or_else(|| {
 						// the same key in several places is told once
-						let mut l: Vec<String> = c.keys.iter().map(|k| keys::shown(&[k])).collect();
+						let mut l: Vec<String> = c.keys.iter().map(|k| crate::widgets::key_names(&keys::shown(&[k]))).collect();
 						let mut seen = Vec::new();
 						l.retain(|k| !seen.contains(k) && { seen.push(k.clone()); true });
 						l.join(", ")

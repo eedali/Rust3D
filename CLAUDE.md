@@ -16,7 +16,7 @@ A 3D and 2D studio in Rust: modelling, textures, materials, animation, rendering
 - The look of the window: "The window" in `docs/ARCHITECTURE.md`. Colours and corners come from `theme.rs`, buttons and boxes from
   `widgets.rs`; `r3d picture` makes a picture of the window without opening it.
 - A new command or setting shows up in the window, in MCP and on the command line by itself. Its translation goes into
-  `crates/r3d-ui/src/tr.txt`; a test fails when it is missing.
+  `crates/r3d-ui/src/tr.txt` and `de.txt`; a test fails when it is missing.
 - Add-ons in Python: `python/addons` come with the program, `addons/` beside a project runs only after the user allowed it.
 
 ## Rules

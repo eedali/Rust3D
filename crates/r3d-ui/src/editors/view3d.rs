@@ -1957,7 +1957,7 @@ impl View3d {
 		ui.set_min_width(220.0);
 		let rect = self.vp.map_or(Rect::from_min_size(Pos2::ZERO, V2::new(800.0, 600.0)), |v| v.rect);
 		let item = |ui: &mut Ui, i: &str, t: &str, k: &str| {
-			let r = ui.add(egui::Button::new(format!("{i}  {}", tr(t))).shortcut_text(RichText::new(k).color(theme::DIM))).clicked();
+			let r = ui.add(egui::Button::new(format!("{i}  {}", tr(t))).shortcut_text(RichText::new(crate::widgets::key_names(k)).color(theme::DIM))).clicked();
 			if r {
 				ui.close();
 			}
@@ -1971,7 +1971,7 @@ impl View3d {
 		}
 		ui.separator();
 		let s = cx.scene();
-		for (t, k, n) in [("Front", "Numpad 1", "front"), ("Right", "Numpad 3", "right"), ("Top", "Numpad 7", "top"), ("Back", "Ctrl Numpad 1", "back"), ("Left", "Ctrl Numpad 3", "left"), ("Bottom", "Ctrl Numpad 7", "bottom")] {
+		for (t, k, n) in [("Front", "Numpad 1", "front"), ("Right", "Numpad 3", "right"), ("Top", "Numpad 7", "top"), ("Back", "Ctrl+Numpad 1", "back"), ("Left", "Ctrl+Numpad 3", "left"), ("Bottom", "Ctrl+Numpad 7", "bottom")] {
 			if item(ui, icon::CUBE_FOCUS, t, k) {
 				self.look(&s, n);
 			}
@@ -1983,7 +1983,7 @@ impl View3d {
 		if item(ui, icon::VIDEO_CAMERA, "Camera View", "Numpad 0") {
 			self.o.camera = !self.o.camera && s.camera.is_some();
 		}
-		if item(ui, icon::CAMERA_ROTATE, "Camera to View", "Ctrl Alt Numpad 0") {
+		if item(ui, icon::CAMERA_ROTATE, "Camera to View", "Ctrl+Alt+Numpad 0") {
 			let m = Mat4::from_rotation_translation(self.o.orbit.rotation, self.o.orbit.position());
 			self.write_camera(cx, m);
 			self.o.camera = true;
@@ -2260,7 +2260,7 @@ fn mode_list(cx: &Cx, ui: &mut Ui, l: &[(Mode, &'static str, &'static str)], to:
 	ui.set_min_width(150.0);
 	for m in l {
 		let (key, text) = about(m.0);
-		if ui.add(egui::Button::selectable(m.0 == cx.s.mode, format!("{}  {}", m.2, tr(m.1))).shortcut_text(RichText::new(key).color(theme::DIM))).on_hover_text(tr(text)).clicked() {
+		if ui.add(egui::Button::selectable(m.0 == cx.s.mode, format!("{}  {}", m.2, tr(m.1))).shortcut_text(RichText::new(crate::widgets::key_names(key)).color(theme::DIM))).on_hover_text(tr(text)).clicked() {
 			*to = Some(m.0);
 		}
 	}

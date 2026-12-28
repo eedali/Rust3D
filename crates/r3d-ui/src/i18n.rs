@@ -38,6 +38,19 @@ struct Table {
 	holes: Vec<(&'static str, &'static str)>,
 }
 static TURKISH: LazyLock<Table> = LazyLock::new(|| read(include_str!("tr.txt")));
+static GERMAN: LazyLock<Table> = LazyLock::new(|| read(include_str!("de.txt")));
+/// What can be chosen: number (kept in the preferences), code, own name.
+pub const LANGUAGES: [(u8, &str, &str); 3] = [(0, "en", "English"), (TR, "tr", "Türkçe"), (DE, "de", "Deutsch")];
+const TR: u8 = 1;
+const DE: u8 = 2;
+/// The table of the language on show; English needs none.
+fn table() -> Option<&'static Table> {
+	match language() {
+		TR => Some(&TURKISH),
+		DE => Some(&GERMAN),
+		_ => None,
+	}
+}
 
 fn read(text: &'static str) -> Table {
 	let plain = |s: &'static str| -> &'static str {
@@ -81,26 +94,29 @@ impl Table {
 	}
 }
 
-/// 0 = English, 1 = Turkish
+/// One of `LANGUAGES`, by its number.
 pub fn set_language(l: u8) {
-	if l == 1 {
-		// read while the rest of the window gets ready
-		std::thread::spawn(|| LazyLock::force(&TURKISH));
-	}
 	LANG.store(l, Ordering::Relaxed);
+	// read while the rest of the window gets ready
+	if l != 0 && l != MARKED {
+		std::thread::spawn(table);
+	}
+}
+/// The number of a language by its code, `de`.
+pub fn by_code(code: &str) -> Option<u8> {
+	LANGUAGES.iter().find(|l| l.1 == code).map(|l| l.0)
 }
 pub fn language() -> u8 {
 	LANG.load(Ordering::Relaxed)
 }
 /// For tests: every text that went through `tr` is put between `⟦` and `⟧`.
-pub const MARKED: u8 = 2;
+pub const MARKED: u8 = u8::MAX;
 /// The text in the language of the interface.
 pub fn tr(s: &str) -> &str {
-	match language() {
-		0 => s,
-		1 => TURKISH.get(s).map_or(s, |t| t.1),
-		_ => marked(s),
+	if language() == MARKED {
+		return marked(s);
 	}
+	table().and_then(|t| t.get(s)).map_or(s, |t| t.1)
 }
 /// The same for a word in a place, the path of a property or the name of a parameter: the volume of a sound is not the
 /// volume of a cloud. What belongs to a node stays as it is, see `node`.
@@ -108,7 +124,11 @@ pub fn tr_in<'a>(place: &str, s: &'a str) -> &'a str {
 	if ["/nodes/", "/compositor/"].iter().any(|p| place.contains(p)) {
 		return node(s);
 	}
-	if language() == 1 { TURKISH.get_in(place, s).unwrap_or(s) } else { tr(s) }
+	table().map_or_else(|| tr(s), |t| t.get_in(place, s).unwrap_or(s))
+}
+/// What stands on a key, `Ctrl`: `Strg` in German. Lines `@key Ctrl = …` say so, other keys are called the same everywhere.
+pub fn key(k: &str) -> &str {
+	table().and_then(|t| t.own.get(&Loose(k))).and_then(|l| l.iter().find(|o| o.0 == "key")).map_or(k, |o| o.1)
 }
 /// Names of nodes, their sockets and settings: English everywhere, as in tutorials, scripts and paths.
 pub fn node(s: &str) -> &str {
@@ -121,10 +141,10 @@ fn marked(s: &str) -> &'static str {
 	}
 	SEEN.lock().entry(s.into()).or_insert_with(|| format!("⟦{s}⟧").leak())
 }
-/// Whether Turkish has a line for this text, or for one that differs from it inside the words' capitals only.
+/// Whether the language on show has a line for this text, or for one that differs from it inside the words' capitals only.
 pub fn has(s: &str) -> bool {
 	let small = |s: &str| s.chars().find(|c| c.is_alphabetic()).is_some_and(char::is_lowercase);
-	TURKISH.get(s).is_some_and(|t| small(t.0) == small(s))
+	table().and_then(|t| t.get(s)).is_some_and(|t| small(t.0) == small(s))
 }
 /// A sentence with holes: `{}` takes the next value, `{1}` the second, wherever the language wants it.
 pub fn fill(t: &str, v: &[&dyn Display]) -> String {
@@ -156,10 +176,8 @@ pub fn trf(t: &str, v: &[&dyn Display]) -> String {
 /// What fills a hole is translated when it begins with a small letter and stands in no quotes: anything else is a name.
 /// Looks at some hundred patterns: for what went wrong, not for lists.
 pub fn message(s: &str) -> String {
-	if language() != 1 {
-		return tr(s).into();
-	}
-	if let Some(t) = TURKISH.get(s) {
+	let Some(table) = table() else { return tr(s).into() };
+	if let Some(t) = table.get(s) {
 		return t.1.into();
 	}
 	let fits = |p: &str| -> Option<Vec<String>> {
@@ -176,24 +194,26 @@ pub fn message(s: &str) -> String {
 				return None;
 			}
 			let word = !before.ends_with('\'') && v.starts_with(char::is_lowercase);
-			found.push(if word { small(message(v)) } else { v.into() });
+			// German nouns keep their capital
+			found.push(if !word { v.into() } else if language() == TR { small(message(v)) } else { message(v) });
 			before = q;
 			rest = &rest[at + q.len()..];
 		}
 		Some(found)
 	};
 	// the one that says most itself
-	let best = TURKISH.holes.iter().filter_map(|h| Some((h, fits(h.0)?))).max_by_key(|(h, _)| h.0.len());
+	let best = table.holes.iter().filter_map(|h| Some((h, fits(h.0)?))).max_by_key(|(h, _)| h.0.len());
 	best.map_or_else(|| s.into(), |(h, v)| fill(h.1, &v.iter().map(|v| v as &dyn Display).collect::<Vec<_>>()))
 }
 /// Small letters in the language on show: `I` is `ı` in Turkish.
 pub fn lower(s: &str) -> String {
-	if language() == 1 { s.replace('I', "ı").replace('İ', "i").to_lowercase() } else { s.to_lowercase() }
+	if language() == TR { s.replace('I', "ı").replace('İ', "i").to_lowercase() } else { s.to_lowercase() }
 }
 /// Several of them, a line for each.
 pub fn messages(l: &[String]) -> String {
 	l.iter().map(|m| message(m)).collect::<Vec<_>>().join("\n")
 }
+/// Small letters at the beginning, in Turkish.
 fn small(s: String) -> String {
 	let mut c = s.chars();
 	match (c.next(), c.clone().next()) {
@@ -212,11 +232,11 @@ pub fn fold(s: &str) -> String {
 		'ğ' | 'Ğ' => 'g',
 		'ö' | 'Ö' => 'o',
 		'ü' | 'Ü' | 'û' | 'Û' => 'u',
-		'â' | 'Â' => 'a',
+		'â' | 'Â' | 'ä' | 'Ä' => 'a',
 		c => c,
 	};
 	// the dot of a decomposed capital İ
-	s.chars().filter(|c| *c != '\u{307}').map(one).flat_map(char::to_lowercase).collect()
+	s.replace(['ß', 'ẞ'], "ss").chars().filter(|c| *c != '\u{307}').map(one).flat_map(char::to_lowercase).collect()
 }
 /// Every word of what was typed (folded) is in the English text or in its translation.
 pub fn finds(q: &str, text: &str) -> bool {
@@ -243,6 +263,18 @@ mod tests {
 		assert_eq!(t.get_in("objects/A/volume", "Volume"), Some("Hacim"));
 		assert_eq!(t.holes.len(), 1);
 		assert!(t.get("nothing").is_none());
+	}
+	/// Every table has every text, and each line the holes of its English.
+	#[test]
+	fn tables_say_the_same() {
+		// `{}` and `{1}`, not the braces of JSON
+		let holes = |s: &str| s.split('{').skip(1).filter(|p| p.split_once('}').is_some_and(|p| p.0.chars().all(|c| c.is_ascii_digit()))).count();
+		for (name, a, b) in [("tr.txt", &*TURKISH, &*GERMAN), ("de.txt", &*GERMAN, &*TURKISH)] {
+			let missing: Vec<_> = b.any.values().map(|t| t.0).chain(b.exact.keys().copied()).filter(|s| a.get(s).is_none()).collect();
+			assert!(missing.is_empty(), "{name} has no line for {missing:#?}");
+			let bad: Vec<_> = a.any.values().copied().chain(a.exact.iter().map(|t| (*t.0, *t.1))).filter(|(en, own)| holes(en) != holes(own) || own.is_empty()).collect();
+			assert!(bad.is_empty(), "{name}: other holes than in English: {bad:#?}");
+		}
 	}
 	#[test]
 	#[ignore = "timings"]

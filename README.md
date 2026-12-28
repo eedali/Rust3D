@@ -68,7 +68,7 @@ Reports are welcome. Film files are read and written through Windows, elsewhere 
 | Play the animation | Space |
 
 The line at the bottom of the window always says what the mouse does where it is. All keys are listed, and can be changed,
-under Shortcuts. The interface is in English; Turkish can be chosen in the Preferences.
+under Shortcuts. The interface is in English; Turkish and German can be chosen in the Preferences.
 
 ## What is in it
 

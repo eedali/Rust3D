@@ -310,14 +310,16 @@ fn everything_has_a_translation() {
 		let t: String = l.list.iter().map(|(t, at)| format!("{}\t{}\n", t.replace('\n', "\\n"), at.join("; "))).collect();
 		std::fs::write(f, t).unwrap();
 	}
-	i18n::set_language(1);
 	// menus are named by paths in the sources, their parts are texts
 	let reg = crate::cli::registry();
 	let menus: Vec<&str> = reg.iter().map(|c| c.menu).chain(r3d_ui::menus::made_menus().iter().map(|m| m.1)).collect();
 	let path = |t: &str| t.contains('/') && menus.iter().any(|m| m.starts_with(t.split('{').next().unwrap()));
-	let bad: Vec<String> = l.list.iter().filter(|(t, _)| !i18n::has(t) && !values(t) && !path(t) && !t.starts_with("claude mcp add")).map(|(t, at)| format!("{t}   ({})", at.join("; "))).collect();
-	i18n::set_language(0);
-	assert!(bad.is_empty(), "{} of {} texts have no line in crates/r3d-ui/src/tr.txt:\n{}", bad.len(), l.list.len(), bad.join("\n"));
+	for (_, code, name) in &i18n::LANGUAGES[1..] {
+		i18n::set_language(i18n::by_code(code).unwrap());
+		let bad: Vec<String> = l.list.iter().filter(|(t, _)| !i18n::has(t) && !values(t) && !path(t) && !t.starts_with("claude mcp add")).map(|(t, at)| format!("{t}   ({})", at.join("; "))).collect();
+		i18n::set_language(0);
+		assert!(bad.is_empty(), "{} of {} texts of {name} have no line in crates/r3d-ui/src/{code}.txt:\n{}", bad.len(), l.list.len(), bad.join("\n"));
+	}
 }
 
 /// The language belongs to the whole program: one test after the other.
@@ -326,7 +328,7 @@ pub static LANGUAGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const FREE: &[&str] = &[
 	"Ctrl", "Shift", "Alt", "Enter", "Esc", "Tab", "Space", "Home", "End", "Del", "Delete", "Insert", "Backspace", "Numpad", "Num", "PgUp", "PgDn", "PageUp", "PageDown", "Up", "Down", "Left", "Right", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "RightMouse",
 	"Plus", "Minus", "Equals", "Period", "Comma", "Slash", "Backslash", "Backtick", "OpenBracket", "CloseBracket", "Quote", "Semicolon", "fps", "px", "mm", "cm", "km", "ft", "kg", "ms", "MB", "GB", "Hz", "kHz", "dB", "EV", "LUFS", "XYZ", "RGB", "RGBA", "HSV", "Hex", "UV",
-	"UVMap", "English", "Türkçe", "Vulkan", "Rust",
+	"UVMap", "English", "Türkçe", "Deutsch", "Vulkan", "Rust",
 ];
 /// Nothing in it that a language could say otherwise: numbers, units, keys, names of commands.
 fn free(t: &str) -> bool {
@@ -447,6 +449,12 @@ fn both_languages_are_searched() {
 	assert_eq!(i18n::message("no object 'Cube'"), "'Cube' adlı nesne yok");
 	assert_eq!(i18n::message("Bevel: the mesh is empty"), "Bevel: the mesh is empty".replace("the mesh is empty", "mesh boş"));
 	assert_eq!(i18n::message("something nobody has translated"), "something nobody has translated");
+	i18n::set_language(i18n::by_code("de").unwrap());
+	["licht", "LICHT", "light", "licht hinzufügen", "licht hinzufugen"].iter().for_each(|q| first(q, "object.add_light"));
+	assert!(i18n::finds("grosse", "Size") && i18n::finds(&i18n::fold("größe"), "Size") && i18n::finds("size", "Size"));
+	assert_eq!((i18n::tr_in("scene/strips/A/blend", "Normal"), i18n::tr("Normal")), ("Normal", "Normale"));
+	assert_eq!(i18n::message("no object 'Cube'"), "kein Objekt 'Cube' vorhanden");
+	assert_eq!(i18n::message("Bevel: the mesh is empty"), "Bevel: das Mesh ist leer");
 	i18n::set_language(0);
 }
 /// Chosen in the preferences, the other language is there with the next picture, and back again.
@@ -460,6 +468,8 @@ fn the_language_changes_at_once() {
 	assert!(has(&h, "Search") && has(&h, "Navigation"));
 	assert!(h.click_text("Türkçe"));
 	assert!(has(&h, "Ara") && has(&h, "Gezinme") && !has(&h, "Search"), "{:?}", h.written());
+	assert!(h.click_text("Deutsch"));
+	assert!(has(&h, "Suchen") && has(&h, "Navigation") && !has(&h, "Ara"), "{:?}", h.written());
 	assert!(h.click_text("English"));
 	assert!(has(&h, "Search") && !has(&h, "Ara"));
 	i18n::set_language(0);

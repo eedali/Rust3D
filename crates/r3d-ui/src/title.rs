@@ -76,10 +76,10 @@ impl App {
 				widgets::menu(ui, format!("{i}  {}", tr(n)), |ui| menus::main(cx, ui, n));
 			}
 			ui.separator();
-			if ui.add(Button::new(format!("{}  {}", icon::GEAR, tr("Preferences..."))).shortcut_text(RichText::new("Ctrl+,").color(DIM))).clicked() {
+			if ui.add(Button::new(format!("{}  {}", icon::GEAR, tr("Preferences..."))).shortcut_text(RichText::new(crate::widgets::key_names("Ctrl+,")).color(DIM))).clicked() {
 				cx.show_editor = Some("preferences");
 			}
-			if ui.add(Button::new(format!("{}  {}", icon::SIGN_OUT, tr("Quit"))).shortcut_text(RichText::new("Ctrl+Q").color(DIM))).clicked() {
+			if ui.add(Button::new(format!("{}  {}", icon::SIGN_OUT, tr("Quit"))).shortcut_text(RichText::new(crate::widgets::key_names("Ctrl+Q")).color(DIM))).clicked() {
 				quit = true;
 			}
 		});

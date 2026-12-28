@@ -200,7 +200,7 @@ pub fn caps_width(ui: &Ui, keys: &str) -> f32 {
 	split_keys(keys).iter().map(|k| cap(ui, k).1 + 3.0).sum::<f32>() - 3.0
 }
 fn cap(ui: &Ui, k: &str) -> (std::sync::Arc<egui::Galley>, f32) {
-	let g = ui.painter().layout_no_wrap(k.to_string(), FontId::new(10.5, theme::medium()), DIM);
+	let g = ui.painter().layout_no_wrap(crate::i18n::key(k).to_string(), FontId::new(10.5, theme::medium()), DIM);
 	let w = (g.size().x + 9.0).max(17.0);
 	(g, w)
 }
@@ -215,6 +215,10 @@ pub fn keycaps(ui: &mut Ui, keys: &str) {
 		ui.painter().rect(r, 4.0, theme::FIELD, Stroke::new(1.0, theme::EDGE), StrokeKind::Inside);
 		ui.painter().galley(r.center() - g.size() * 0.5, g, DIM);
 	}
+}
+/// The same in one text, `Strg+Umschalt+S`.
+pub fn key_names(keys: &str) -> String {
+	split_keys(keys).into_iter().map(crate::i18n::key).collect::<Vec<_>>().join("+")
 }
 /// The plus between keys divides them, the plus key does not.
 fn split_keys(keys: &str) -> Vec<&str> {
@@ -503,7 +507,7 @@ pub(crate) fn pane_menu(ui: &mut Ui, n: Named) {
 	}
 	ui.separator();
 	let full = if n.full { (icon::ARROWS_IN, "Back to the Areas") } else { (icon::ARROWS_OUT, "Fill the Window") };
-	if ui.add(Button::new(format!("{}  {}", full.0, tr(full.1))).shortcut_text(RichText::new("Ctrl+Space").color(DIM))).clicked() {
+	if ui.add(Button::new(format!("{}  {}", full.0, tr(full.1))).shortcut_text(RichText::new(key_names("Ctrl+Space")).color(DIM))).clicked() {
 		w = Some(Pane::Full);
 		ui.close();
 	}

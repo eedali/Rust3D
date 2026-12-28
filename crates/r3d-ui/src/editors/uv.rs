@@ -1083,7 +1083,7 @@ impl UvEditor {
 		}
 	}
 	fn view_menu(&mut self, ui: &mut Ui) {
-		let item = |ui: &mut Ui, t: &str, k: &str| ui.add(egui::Button::new(tr(t)).shortcut_text(k)).clicked();
+		let item = |ui: &mut Ui, t: &str, k: &str| ui.add(egui::Button::new(tr(t)).shortcut_text(crate::widgets::key_names(k))).clicked();
 		if item(ui, "Frame Selected", "Numpad .") {
 			self.frame(true);
 		}
