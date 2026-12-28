@@ -144,6 +144,9 @@ claude mcp add rust3d -- "C:/path/to/r3d.exe" mcp              works on its own,
 claude mcp add rust3d -- "C:/path/to/r3d.exe" mcp --bridge     works in the window you have open, while you watch
 ```
 
+On Linux it is `r3d` from a package, or the path of the AppImage or of `target/release/r3d`. The Preferences show the line for
+your program.
+
 [skills/r3d/SKILL.md](skills/r3d/SKILL.md) is a guide written for agents, with recipes.
 
 ## Speed

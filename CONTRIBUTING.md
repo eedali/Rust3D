@@ -52,6 +52,9 @@ panels. `r3d run addon.new '{"name": "my_tools"}'` writes one to start from; exa
 2. Run all tests, then `python tools/release.py`. It builds without paths of your machine inside, adds the denoiser and the
    licences of all libraries, and writes a zip and its SHA-256 into `dist/`.
 3. Unpack the zip somewhere else and start it.
+   On Linux the same line makes .tar.gz and .deb, and .rpm, a package for Arch and an AppImage where `rpmbuild`, `makepkg` and
+   `appimagetool` are there. A package runs on systems whose C library is as new as yours or newer: build on an old one, such as
+   Ubuntu 22.04.
 4. Tag the commit `v<version>` and attach both files to a release on GitHub.
 
 ## Licence of contributions

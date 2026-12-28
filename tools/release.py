@@ -1,4 +1,5 @@
 """Builds Rust3D for others and packs it: dist/Rust3D-<version>-<system>.zip and its SHA-256.
+On Linux it makes the packages of `linux_packages.py` instead.
 
     python tools/release.py               build and pack
     python tools/release.py --no-build    pack what was built last
@@ -14,10 +15,12 @@ OUT = ROOT / "target-release"
 WINDOWS = os.name == "nt"
 TRIPLE = re.search(r"host: (\S+)", subprocess.run(["rustc", "-vV"], capture_output=True, text=True, check=True).stdout)[1]
 VERSION = re.search(r'^version = "(.+?)"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.M)[1]
-SYSTEM = "windows-x64" if WINDOWS else TRIPLE
+LINUX = sys.platform == "linux"
+SYSTEM = "windows-x64" if WINDOWS else "linux-x64" if TRIPLE == "x86_64-unknown-linux-gnu" else TRIPLE
 NAME = f"Rust3D-{VERSION}-{SYSTEM}"
 HOME = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo")
 EXE = OUT / TRIPLE / "release" / ("r3d.exe" if WINDOWS else "r3d")
+SHIPPED = EXE.with_name("r3d-stripped") if LINUX else EXE
 LICENCE = re.compile(r"^(licen[sc]e|copying|copyright|notice|unlicense|ofl)", re.I)
 
 
@@ -27,18 +30,29 @@ def build():
         flags += ["-Ctarget-feature=+crt-static", "-Clink-arg=/PDBALTPATH:r3d.pdb"]
     # added to the flags in .cargo/config.toml, which the environment variable would replace
     more = f"target.{TRIPLE}.rustflags={json.dumps(flags)}"
-    subprocess.run(["cargo", "build", "--release", "--locked", "-p", "r3d", "--target", TRIPLE, "--target-dir", str(OUT), "--config", more], cwd=ROOT, check=True)
+    env = dict(os.environ)
+    if not WINDOWS:
+        # libraries in C name their files, too
+        maps = f"-ffile-prefix-map={HOME / 'registry' / 'src'}=deps -ffile-prefix-map={ROOT}=rust3d"
+        for k in ("CFLAGS", "CXXFLAGS"):
+            env[k] = f"{env.get(k, '')} {maps}".strip()
+    subprocess.run(["cargo", "build", "--release", "--locked", "-p", "r3d", "--target", TRIPLE, "--target-dir", str(OUT), "--config", more], cwd=ROOT, env=env, check=True)
 
 
 def check():
-    b = EXE.read_bytes().lower()
-    for word in {str(Path.home()), str(ROOT), Path.home().as_posix(), ROOT.as_posix()}:
+    if LINUX:
+        # what is only for debuggers is several times as large as the program; on Windows it is in a file of its own
+        subprocess.run(["strip", "-o", str(SHIPPED), str(EXE)], check=True)
+    b = SHIPPED.read_bytes().lower()
+    # `/root`, the home in a container, is an ordinary word in files of USD
+    home = HOME if Path.home() == Path("/root") else Path.home()
+    for word in {str(home), str(ROOT), home.as_posix(), ROOT.as_posix()}:
         at = b.find(word.lower().encode())
         if at >= 0:
             sys.exit(f"the program contains a path of this machine: {b[at:at + 120]}")
     if WINDOWS and re.search(rb"vcruntime\d+(_\d)?\.dll", b):
         sys.exit("the program needs the runtime library of Visual C++")
-    got = subprocess.run([str(EXE), "help"], capture_output=True, text=True, timeout=60)
+    got = subprocess.run([str(SHIPPED), "help"], capture_output=True, text=True, timeout=60)
     if got.returncode or "r3d render" not in got.stdout:
         sys.exit("the program does not start: " + got.stderr)
 
@@ -84,7 +98,7 @@ def pack():
     if to.exists():
         shutil.rmtree(to)
     to.mkdir(parents=True)
-    shutil.copy2(EXE, to)
+    shutil.copy2(SHIPPED, to / EXE.name)
     skip = shutil.ignore_patterns("__pycache__", "test_*")
     shutil.copytree(oidn, to / "oidn")
     shutil.copytree(ROOT / "python", to / "python", ignore=skip)
@@ -93,13 +107,22 @@ def pack():
     for f in ("README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         shutil.copy2(ROOT / f, to)
     (to / "THIRD-PARTY-LICENSES.txt").write_text(licences(), encoding="utf-8", newline="\n")
+    if SYSTEM == "linux-x64":
+        import linux_packages
+        for file in linux_packages.pack(to, ROOT, dist, NAME, VERSION):
+            tell(file)
+        return
     file = dist / f"{NAME}.zip"
     with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(to.rglob("*")):
             if f.is_file():
                 z.write(f, f.relative_to(dist))
+    tell(file)
+
+
+def tell(file):
     digest = hashlib.sha256(file.read_bytes()).hexdigest()
-    (dist / f"{NAME}.zip.sha256").write_text(f"{digest}  {file.name}\n", encoding="utf-8", newline="\n")
+    file.with_name(file.name + ".sha256").write_text(f"{digest}  {file.name}\n", encoding="utf-8", newline="\n")
     print(f"{file}\n{file.stat().st_size / 1e6:.0f} MB, sha256 {digest}")
 
 

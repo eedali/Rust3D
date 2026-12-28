@@ -44,7 +44,7 @@ impl Editor for Preferences {
 				panel(ui, "Agents", true, |ui| {
 					crate::widgets::check(ui, &mut cx.prefs.agents, tr("Let agents on this computer work in this window"));
 					ui.label(RichText::new(tr("Connect Claude Code with this command:")).color(theme::DIM));
-					let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or("r3d".into());
+					let exe = r3d_core::program().map(|p| p.display().to_string()).unwrap_or("r3d".into());
 					let c = format!("claude mcp add rust3d -- \"{exe}\" mcp --bridge");
 					ui.horizontal_wrapped(|ui| {
 						ui.monospace(&c);

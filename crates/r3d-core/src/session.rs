@@ -74,6 +74,10 @@ pub fn data_dir() -> Option<PathBuf> {
 	v("LOCALAPPDATA").or_else(|| v("XDG_DATA_HOME")).or_else(|| v("HOME").map(|h| h.join(".local/share"))).map(|d| d.join(crate::APP_NAME))
 }
 
+/// The file others start this program with. An AppImage is unpacked in another place every time: there it is the image.
+pub fn program() -> std::io::Result<PathBuf> {
+	std::env::var_os("APPIMAGE").filter(|p| !p.is_empty()).map_or_else(std::env::current_exe, |p| Ok(p.into()))
+}
 /// Files named `name-process.r3d`, newest first.
 fn autosaves(dir: &Path) -> Vec<(PathBuf, std::time::SystemTime)> {
 	let ours = |p: &Path| p.extension().is_some_and(|e| e == "r3d") && p.file_stem().and_then(|s| s.to_str()).and_then(|s| s.rsplit_once('-')).is_some_and(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));

@@ -17,7 +17,7 @@ of reach. Every call is one undo step; a call that fails changes nothing.
 | Command line | one-off jobs, batch renders | `r3d run <command> '<json>' --open a.r3d --save b.r3d`, `r3d render a.r3d --frames 1-250` |
 | Python | computed geometry, NumPy data, long scripts | `import r3d; app = r3d.App()` (or `App(window=True)`), folder `python/` |
 
-`r3d` is `r3d.exe` of a release, or `target/release/r3d.exe` after a build. `r3d commands <words>` searches the commands without starting a session.
+`r3d` is `r3d.exe` of a release, or `target/release/r3d.exe` after a build; without `.exe` on Linux and macOS. `r3d commands <words>` searches the commands without starting a session.
 
 ## How to work
 

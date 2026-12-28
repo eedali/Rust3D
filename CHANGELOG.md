@@ -12,6 +12,8 @@ still change between minor versions.
 
 ### Fixed
 - Linux: small copies of films are kept in `~/.cache/Rust3D`, no longer in the folder for temporary files, which is emptied
+- Linux: `tools/release.py` makes .tar.gz, .deb, .rpm, a package for Arch and an AppImage
+- `.mcp.json` works on Linux and macOS, too
 
 ## [0.2.1] - 2026-12-28
 
