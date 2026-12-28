@@ -10,6 +10,9 @@ still change between minor versions.
 - Alt and the right mouse button can stand for the middle one, in every editor: Preferences > Navigation
 - Linux: films are written and read, and MP3 and AAC sounds, where the program `ffmpeg` is installed
 
+### Fixed
+- Linux: small copies of films are kept in `~/.cache/Rust3D`, no longer in the folder for temporary files, which is emptied
+
 ## [0.2.1] - 2026-12-28
 
 ### Fixed
