@@ -149,6 +149,7 @@ arrangement; only the shortcuts are the usual ones.
 - One top level structure per moment of the shutter gives true motion blur; every sample has its own time.
 - Realtime view and final picture are one renderer. There is no second set of materials for a rasteriser to keep in step.
 - Booleans use the Rust port of the Manifold library; most of the rest of `r3d-geom` is written here from papers.
-- Films are read and written by Windows (Media Foundation), so no FFmpeg has to be installed.
+- Films go through Media Foundation on Windows, so no FFmpeg has to be installed there. Elsewhere the program `ffmpeg` runs beside
+  this one; nothing of it is linked or shipped.
 - A `.blend` file is written with copies of the blocks in `r3d-io/data/blend_base.blend`, a file of the reference with one of
   everything (`tools/blend_base.py` makes it). So settings nobody here knows about keep the value a new block has there.

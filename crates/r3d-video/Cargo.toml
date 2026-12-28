@@ -9,6 +9,7 @@ publish = false
 anyhow.workspace = true
 claxon.workspace = true
 lewton.workspace = true
+parking_lot.workspace = true
 rayon.workspace = true
 
 [target.'cfg(windows)'.dependencies]

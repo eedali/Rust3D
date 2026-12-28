@@ -555,9 +555,7 @@ fn commands_do_what_they_are_for() {
 	let (reg, states) = setting();
 	let r = Report::new();
 	let mut parts: Vec<(&str, Vec<&str>)> = Vec::new();
-	// films can only be written on Windows
-	let film = |l: &str| l.contains(".mp4") || l.contains("[\"film\"]");
-	for l in include_str!("deeds.txt").lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#') && (cfg!(windows) || !film(l))) {
+	for l in include_str!("deeds.txt").lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
 		match l.strip_prefix("== ") {
 			Some(n) => parts.push((n, Vec::new())),
 			None => parts.last_mut().unwrap().1.push(l),

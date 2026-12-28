@@ -129,7 +129,6 @@ fn films_and_rows_of_pictures_follow_the_frame() {
 	run(&mut t, "file.open", json!({ "path": p }));
 	assert_eq!(see(&t, "row_007.png", 12.0), 2.0);
 
-	#[cfg(windows)]
 	{
 		let f = d.join("film.mp4");
 		let mut w = r3d_video::Writer::create(&f, 64, 64, 24.0, &r3d_video::Options { quality: 90, ..Default::default() }).unwrap();

@@ -104,7 +104,7 @@ Signs: **yes** works and has tests; **simpler** works, with the limits named; **
 | Masks from film | no | masks are drawn and keyed by hand |
 | Pictures of the viewport and `render.still` with the solid engine | simpler | not composited |
 | Video editor | yes | strips, transitions, effects, speed, sound, scenes as strips, films in and out |
-| Film files | simpler | through Windows (H.264, HEVC, AAC, MP3); on other systems picture sequences, WAV, FLAC and OGG only |
+| Film files | simpler | through Windows (H.264, HEVC, AAC, MP3); on other systems through the program `ffmpeg` (5.1 or newer), which has to be installed. Without it picture sequences, WAV, FLAC and OGG only |
 | Speakers in a scene (3D sound) | yes | distance, cone, direction, Doppler, several starts, loops; keyed volume. No keyed pitch |
 
 ## Simulation

@@ -51,7 +51,6 @@ fn tracks(h: &mut Headless, clip: &str) -> Vec<Track> {
 	d.get(d.find::<Image>(clip).unwrap()).unwrap().tracking.tracks.to_vec()
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn points_are_set_followed_and_moved() {
 	let (mut h, clip) = window();
 	let pic = h.shown(&clip).expect("the film is on the screen");
@@ -113,7 +112,6 @@ trait Tap: Sized {
 }
 impl Tap for Track {}
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn a_long_command_leaves_the_window_alone() {
 	let (mut h, clip) = window();
 	let c = h.shown(&clip).unwrap().center();
@@ -137,7 +135,6 @@ fn a_long_command_leaves_the_window_alone() {
 	assert!(tracks(&mut h, &clip).iter().all(|t| t.markers.len() == 1));
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn the_image_editor_shows_the_frame() {
 	let (mut h, clip) = window();
 	h.show("image");

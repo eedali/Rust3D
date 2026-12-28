@@ -8,7 +8,6 @@ pub struct Matrix {
 	full: bool,
 }
 pub const BT709: Matrix = Matrix { kr: 0.2126, kb: 0.0722, full: false };
-#[cfg_attr(not(windows), allow(dead_code))]
 pub const BT601: Matrix = Matrix { kr: 0.299, kb: 0.114, full: false };
 impl Matrix {
 	pub fn full(self, full: bool) -> Matrix {

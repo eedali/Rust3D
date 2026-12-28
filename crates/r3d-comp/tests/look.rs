@@ -204,7 +204,6 @@ fn changes_below_and_inside() {
 	near(see(&s, 8.0, false).at(0.5, 0.5), [0, 255, 0, 255], 1);
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn exact_pictures_of_films() {
 	let (a, b) = (film("one", [180, 40, 40]), film("two", [40, 40, 180]));
 	let mut s = session();
