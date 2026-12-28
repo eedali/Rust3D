@@ -7,6 +7,7 @@ still change between minor versions.
 
 ### Added
 - German, beside English and Turkish: Preferences > Interface > Language
+- Alt and the right mouse button can stand for the middle one, in every editor: Preferences > Navigation
 
 ## [0.2.1] - 2026-12-28
 

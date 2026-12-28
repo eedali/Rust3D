@@ -95,6 +95,7 @@ impl Headless {
 		v.events.extend(shut.then_some(egui::ViewportEvent::Close));
 		let app = &mut self.app;
 		app.agents();
+		app.right.change(app.cx.prefs.alt_right, &mut i.events);
 		let mut o = self.ctx.run_ui(i, |ui| {
 			app.close(ui.ctx());
 			app.dropped(ui.ctx());
@@ -495,6 +496,10 @@ impl Headless {
 	pub fn hold(&mut self, m: Modifiers) {
 		self.mods = m;
 		self.frame(vec![Event::ModifiersChanged(m)]);
+	}
+	/// Alt and the right button work as the middle one.
+	pub fn alt_right(&mut self, on: bool) {
+		self.app.cx.prefs.alt_right = on;
 	}
 	/// What the window shows, as RGB rows.
 	pub fn picture(&mut self) -> Result<(usize, usize, Vec<u8>)> {

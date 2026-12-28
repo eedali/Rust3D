@@ -172,6 +172,7 @@ Alpha Under = Altına Koy (Alpha Under)
 Alphas = Alfalar
 Also known: frame, time, pi, and functions such as sin, clamp, lerp, min, max. 1 if a > 0 else 0 = Bilinen adlar: frame, time, pi ve sin, clamp, lerp, min, max gibi işlevler. 1 if a > 0 else 0
 Alt + Left Mouse as Middle Mouse = Orta Tuş Yerine Alt + Sol Tuş
+Alt + Right Mouse as Middle Mouse = Orta Tuş Yerine Alt + Sağ Tuş
 Alt+click takes a colour out = Alt+tık bir rengi çıkarır
 Alt: only this handle, Shift: both the same = Alt: yalnız bu tutamaç, Shift: ikisi aynı
 Always = Her Zaman

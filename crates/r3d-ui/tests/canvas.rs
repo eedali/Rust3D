@@ -563,3 +563,25 @@ fn heavy_in_space() {
 	time("colours", &mut || drop(std::hint::black_box(t.as_ref().unwrap().attribute("Color"))));
 	fine(&mut h);
 }
+
+/// Alt and the right button move the paper as the middle button does; Alt itself does not turn it.
+#[test]
+fn alt_and_the_right_button_move_the_paper() {
+	use egui::PointerButton::{Middle, Secondary};
+	let moved = |b, m, on| {
+		let mut h = canvas();
+		h.alt_right(on);
+		let (p, x) = (at(&h, 0.0, 0.0), at(&h, 1.0, 0.0));
+		h.hold(m);
+		h.button(b, true);
+		(1..=10).for_each(|i| h.point(p.x + 9.0 * i as f32, p.y + 5.0 * i as f32));
+		h.button(b, false);
+		h.hold(Modifiers::NONE);
+		fine(&mut h);
+		(at(&h, 0.0, 0.0) - p, at(&h, 1.0, 0.0) - x)
+	};
+	let middle = moved(Middle, Modifiers::NONE, false);
+	assert!((middle.0 - V2::new(90.0, 50.0)).length() < 12.0, "{middle:?}");
+	assert_eq!(moved(Secondary, Modifiers::ALT, true), middle);
+	assert_eq!(moved(Secondary, Modifiers::ALT, false), (V2::ZERO, V2::ZERO));
+}

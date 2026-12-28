@@ -25,6 +25,8 @@ pub struct Prefs {
 	pub zoom_to_mouse: bool,
 	/// Left mouse with Alt turns the view, for mice without a middle button
 	pub emulate_middle: bool,
+	/// Right mouse with Alt is the middle button, in every editor
+	pub alt_right: bool,
 	pub autosave: bool,
 	pub agents: bool,
 	/// Keys land on whole frames when they are moved with the mouse
@@ -49,7 +51,7 @@ pub struct Prefs {
 }
 impl Default for Prefs {
 	fn default() -> Self {
-		Prefs { language: None, scale: 1.0, orbit_selection: true, zoom_to_mouse: true, emulate_middle: false, autosave: true, agents: true, snap_frames: true, sound: true, scrub: true, brushes: Default::default(), draw: Default::default(), recent: Vec::new(), keys: Default::default(), favorites: Vec::new(), all_tabs: false, system_title: false, welcome: true }
+		Prefs { language: None, scale: 1.0, orbit_selection: true, zoom_to_mouse: true, emulate_middle: false, alt_right: false, autosave: true, agents: true, snap_frames: true, sound: true, scrub: true, brushes: Default::default(), draw: Default::default(), recent: Vec::new(), keys: Default::default(), favorites: Vec::new(), all_tabs: false, system_title: false, welcome: true }
 	}
 }
 

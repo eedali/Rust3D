@@ -415,3 +415,40 @@ fn a_rendered_view_is_quiet_while_it_turns() {
 	eprintln!("grain: still {still:.2}, turning {turning:.2}");
 	assert!(turning < still * 1.5 + 0.5, "still {still:.2}, turning {turning:.2}");
 }
+/// With the option on, Alt and the right button show what the middle button shows, in every kind of view; without it they
+/// leave the view alone.
+#[test]
+fn alt_and_the_right_button_move_views() {
+	use egui::{Modifiers, PointerButton};
+	for kind in ["view3d", "uv"] {
+		for with in [Modifiers::NONE, Modifiers::SHIFT] {
+			let picture = |b: Option<(PointerButton, Modifiers, bool)>| {
+				let mut h = window();
+				h.start_scene();
+				h.only(kind, json!(null));
+				if let Some((b, m, on)) = b {
+					h.alt_right(on);
+					h.hold(m);
+					h.point(700.0, 450.0);
+					h.button(b, true);
+					(1..=10).for_each(|i| h.point(700.0 + 9.0 * i as f32, 450.0 + 5.0 * i as f32));
+					h.button(b, false);
+					h.hold(Modifiers::NONE);
+				}
+				// away from everything that lights up
+				h.point(2.0, 898.0);
+				h.frames(30);
+				assert_eq!(h.errors(), Vec::<String>::new());
+				h.picture().unwrap().2
+			};
+			let still = picture(None);
+			let middle = picture(Some((PointerButton::Middle, with, false)));
+			let moved = still.iter().zip(&middle).filter(|p| p.0 != p.1).count();
+			assert!(moved > 1000, "{kind}: the middle button moves nothing, {moved}");
+			assert!(middle == picture(Some((PointerButton::Secondary, with | Modifiers::ALT, true))), "{kind}, {with:?}: not the same as the middle button");
+			if with == Modifiers::NONE {
+				assert!(middle != picture(Some((PointerButton::Secondary, Modifiers::ALT, false))), "{kind}: moves although it is switched off");
+			}
+		}
+	}
+}

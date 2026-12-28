@@ -36,6 +36,7 @@ impl Editor for Preferences {
 					crate::widgets::check(ui, &mut cx.prefs.orbit_selection, tr("Orbit Around Selection"));
 					crate::widgets::check(ui, &mut cx.prefs.zoom_to_mouse, tr("Zoom to Mouse Position"));
 					crate::widgets::check(ui, &mut cx.prefs.emulate_middle, tr("Alt + Left Mouse as Middle Mouse"));
+					crate::widgets::check(ui, &mut cx.prefs.alt_right, tr("Alt + Right Mouse as Middle Mouse"));
 				});
 				panel(ui, "Files", true, |ui| {
 					crate::widgets::check(ui, &mut cx.prefs.autosave, tr("Save a copy by itself every few minutes"));
