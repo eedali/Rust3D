@@ -43,14 +43,15 @@
 
 | | Needed | Better |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit; Linux when built from source | |
+| System | Windows 10 or 11, 64 bit; Linux and macOS when built from source | |
 | Processor | with AVX2 (Intel since 2013, AMD since 2015) | many cores |
-| Graphics card | Vulkan or DirectX 12, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
+| Graphics card | Vulkan, DirectX 12 or Metal, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
 | Python | only for add-ons and scripts | 3.9 or later |
 
 Rust3D is made on Windows with an NVIDIA card, and the releases are for Windows. On Linux it
 [builds](#building-from-source), its tests pass, and it was tried on one desktop so far: GNOME on Wayland with an NVIDIA card.
-For macOS the code compiles, and that is all that was checked. Nobody has worked with it on cards of AMD or Intel yet.
+On macOS it was tried on one machine with an M1 Pro: it builds, the window works and rays are traced by Metal. Nobody has worked
+with it on cards of AMD or Intel yet.
 Reports are welcome. Film files are read and written through Windows, elsewhere through the program `ffmpeg` (5.1 or newer), which has to be installed.
 
 ### The first minutes
@@ -196,6 +197,10 @@ cargo build --release -p r3d        about ten minutes; the program is target/rel
 
 On Windows `run.bat` does all of that when it is needed, and then opens the window. Without the denoiser everything else works.
 While developing, `cargo build --profile fast -p r3d` is quicker.
+
+On macOS `./run-macos.sh` does the same: it fetches the denoiser, builds what has changed and opens the window. It needs the
+command line tools of Xcode (`xcode-select --install`) beside Rust; the program is `target/release/r3d`. Films, MP3
+and AAC need `ffmpeg` (5.1 or newer).
 
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`
 and `libasound2-dev` on Debian and Ubuntu. A driver for Vulkan has to be there, too. Dialogs for files are those of the desktop.

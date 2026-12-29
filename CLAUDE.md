@@ -29,6 +29,7 @@ A 3D and 2D studio in Rust: modelling, textures, materials, animation, rendering
 ## Running
 - `run.bat` (double click, or `run.bat scene.r3d`; `run.bat build` builds again). It builds first when the program is missing or
   its sources have changed, which takes about ten minutes.
+- macOS: `./run-macos.sh`, with or without a file. It asks cargo every time, so changes that are not committed count, too.
 - Agents: `.mcp.json` (`rust3d` works without a window, `rust3d-window` drives the open one) uses `target/release/r3d`.
 
 ## Release

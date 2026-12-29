@@ -20,7 +20,7 @@ Signs: **yes** works and has tests; **simpler** works, with the limits named; **
 | Add-ons in Python inside the program | simpler | commands with parameters, menus, keys, panels, handlers, reload while writing; no modifiers, nodes, drawing into views or modal tools in Python |
 | Languages | yes | 20, most of them machine translated; no writing from right to left; a language is one text file |
 | Shortcuts and menus | simpler | the ones people know from other 3D programs, F9 changes the last operation, Q keeps favourites. Missing: a clipped region of the view, the view in four parts, walking |
-| Systems | simpler | made and tested on Windows with an NVIDIA card. On Linux it builds and its tests pass on a card made of software (Mesa's lavapipe, without ray tracing hardware); a user has run the window on CachyOS with GNOME, Wayland and an RTX 5080: drawing, rendering, the denoiser, dialogs for files and sound work. For macOS the compiler accepts the code, for processors of Apple and Intel; it never ran. Nobody has worked with it on AMD or Intel cards yet |
+| Systems | simpler | made and tested on Windows with an NVIDIA card. On Linux it builds and its tests pass on a card made of software (Mesa's lavapipe, without ray tracing hardware); a user has run the window on CachyOS with GNOME, Wayland and an RTX 5080: drawing, rendering, the denoiser, dialogs for files and sound work. On macOS it was built and tried on an M1 Pro, window and ray tracing with Metal included; Macs with Intel were not tried. Nobody has worked with it on AMD or Intel cards yet |
 
 ## Modelling
 

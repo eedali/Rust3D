@@ -5,6 +5,14 @@ still change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- macOS: `run-macos.sh` builds the program and opens the window
+
+### Fixed
+- macOS: path tracing works with Metal. Things that stand still lie where they belong, and the first picture of a large scene
+  is complete
+- macOS: Cmd+Q asks about unsaved work
+
 ## [0.3.0] - 2026-12-29
 
 ### Added
