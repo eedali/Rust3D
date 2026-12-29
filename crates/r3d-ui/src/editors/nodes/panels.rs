@@ -52,9 +52,6 @@ pub fn material(cx: &mut Cx, ui: &mut Ui, o: Id<Object>, thumbs: &mut Thumbs) {
 			cx.run("material.new", json!({ "objects": [x.name], "slot": act }));
 		}
 		library(cx, ui, &x.name, act);
-		if slots > 0 && cx.s.reg.get("material.assign_faces").is_some_and(|c| c.available(&cx.s).is_ok()) && ui.button(tr("Assign")).on_hover_text(tr("Give the slot to the selected faces")).clicked() {
-			cx.run("material.assign_faces", json!({ "object": x.name, "slot": act }));
-		}
 		ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
 			ui.spacing_mut().item_spacing.x = 1.0;
 			let slot = |to: usize| json!({ "object": x.name, "slot": act, "to": to });
@@ -79,6 +76,9 @@ pub fn material(cx: &mut Cx, ui: &mut Ui, o: Id<Object>, thumbs: &mut Thumbs) {
 	});
 	if slots == 0 {
 		return;
+	}
+	if cx.s.reg.get("material.assign_faces").is_some_and(|c| c.available(&cx.s).is_ok()) && ui.button(tr("Assign")).on_hover_text(tr("Give the slot to the selected faces")).clicked() {
+		cx.run("material.assign_faces", json!({ "object": x.name, "slot": act }));
 	}
 	let q = if x.material_slots.get(act).is_some_and(|m| *m != Id::NONE) { format!("{base}/material_slots") } else { format!("{data}/materials") };
 	let v = cx.s.doc.get_value(&format!("{q}/{act}")).unwrap_or(Value::None);

@@ -234,7 +234,7 @@ impl NodeEditor {
 			}
 			ui.separator();
 			self.picker(cx, ui, t);
-			ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+			crate::widgets::far_end(ui, |ui| {
 				if crate::widgets::icon_button(ui, icon::SIDEBAR_SIMPLE, self.side).on_hover_text(format!("{} (N)", tr("Side Panel"))).clicked() {
 					self.side = !self.side;
 				}

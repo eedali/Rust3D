@@ -301,6 +301,20 @@ pub fn bar<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
 	line_below(ui, r.response.rect);
 	r.inner
 }
+/// The far end of a `bar`. Where the room is too small for it, it follows the rest and the wheel leads there.
+pub fn far_end(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+	let id = ui.scope_id().with("far end");
+	let before = ui.data(|d| d.get_temp::<f32>(id)).unwrap_or(0.0);
+	let layout = if ui.available_width() < before { Layout::left_to_right(Align::Center) } else { Layout::right_to_left(Align::Center) };
+	let now = ui.with_layout(layout, |ui| {
+		add(ui);
+		ui.min_rect().width()
+	}).inner;
+	if (now - before).abs() > 0.5 {
+		ui.data_mut(|d| d.insert_temp(id, now));
+		ui.ctx().request_repaint();
+	}
+}
 /// The same along the bottom of an editor, in a place that is already taken.
 pub fn foot<R>(ui: &mut Ui, r: Rect, add: impl FnOnce(&mut Ui) -> R) -> R {
 	ui.painter().rect_filled(r, 0.0, theme::HEADER);

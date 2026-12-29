@@ -729,8 +729,14 @@ impl Sequencer {
 				cx.spot(&format!("channel {c} {}", if n == 1 { "lock" } else { "mute" }), q);
 				right -= 18.0;
 			}
-			let name = k.map(|k| k.name.as_str()).filter(|n| !n.is_empty()).map_or_else(|| format!("{} {c}", tr("Channel")), String::from);
-			p.with_clip_rect(Rect::from_min_max(b.min, Pos2::new(right - 2.0, b.bottom())).intersect(r)).text(Pos2::new(b.left() + 8.0, mid), Align2::LEFT_CENTER, name, FontId::proportional(12.0), if mute { theme::DIM } else { theme::TEXT });
+			let (left, end) = (b.left() + 8.0, right - 2.0);
+			let write = |t: String| p.layout_no_wrap(t, FontId::proportional(12.0), if mute { theme::DIM } else { theme::TEXT });
+			let name = match k.map(|k| &k.name).filter(|n| !n.is_empty()) {
+				Some(n) => write(n.clone()),
+				// the number alone where the word is too long
+				None => Some(write(format!("{} {c}", tr("Channel")))).filter(|g| left + g.size().x <= end).unwrap_or_else(|| write(c.to_string())),
+			};
+			p.with_clip_rect(Rect::from_min_max(b.min, Pos2::new(end, b.bottom())).intersect(r)).galley(Pos2::new(left, mid - name.size().y * 0.5), name, theme::TEXT);
 			if let Some(v) = k.map(|k| k.volume).filter(|v| *v != 1.0 && self.row > 36.0) {
 				p.text(Pos2::new(b.left() + 8.0, mid + 15.0), Align2::LEFT_CENTER, format!("{} {:.0}%", icon::SPEAKER_HIGH, v * 100.0), FontId::proportional(10.5), theme::DIM);
 			}
