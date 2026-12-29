@@ -76,7 +76,14 @@ pub fn data_dir() -> Option<PathBuf> {
 
 /// The file others start this program with. An AppImage is unpacked in another place every time: there it is the image.
 pub fn program() -> std::io::Result<PathBuf> {
-	std::env::var_os("APPIMAGE").filter(|p| !p.is_empty()).map_or_else(std::env::current_exe, |p| Ok(p.into()))
+	let v = |k: &str| std::env::var_os(k).filter(|p| !p.is_empty()).map(PathBuf::from);
+	let own = std::env::current_exe()?;
+	let image = v("APPIMAGE").filter(|_| v("APPDIR").is_none_or(|d| unpacked_in(&own, &d)));
+	Ok(image.unwrap_or(own))
+}
+/// A terminal or an editor that is an AppImage itself hands its own name down to what it starts.
+fn unpacked_in(program: &Path, dir: &Path) -> bool {
+	program.starts_with(dir) || dir.canonicalize().is_ok_and(|d| program.starts_with(d))
 }
 /// Files named `name-process.r3d`, newest first.
 fn autosaves(dir: &Path) -> Vec<(PathBuf, std::time::SystemTime)> {
@@ -412,5 +419,18 @@ impl Session {
 			return Ok(s);
 		}
 		self.active().map(|a| vec![a]).map_err(|_| anyhow!("nothing is selected"))
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::unpacked_in;
+	use std::path::Path;
+	/// The image is what this program was unpacked from, not the image of the terminal it was started in.
+	#[test]
+	fn an_image_is_ours_when_the_program_lies_in_it() {
+		assert!(unpacked_in(Path::new("/tmp/.mount_Rust3D1/usr/bin/r3d"), Path::new("/tmp/.mount_Rust3D1")));
+		assert!(!unpacked_in(Path::new("/usr/bin/r3d"), Path::new("/tmp/.mount_Terminal")));
+		assert!(!unpacked_in(Path::new("/tmp/.mount_Rust3D12/r3d"), Path::new("/tmp/.mount_Rust3D1")));
 	}
 }
