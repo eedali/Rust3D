@@ -219,7 +219,8 @@ mod tests {
 				};
 				let turned = want.iter().zip(&got[nrm..]).map(|(a, b)| open(*a).distance(open(*b))).fold(0.0, f32::max);
 				println!("{kind} {time}: {far:e} {turned:e}, {} normals, soft {soft}", want.len());
-				assert!(far < 2e-6 && turned < 2e-4, "{kind} {time}: {far} {turned}");
+				// an Apple M1 is 2.1e-4 off in one place, and below 7e-5 in 99 of 100
+				assert!(far < 2e-6 && turned < 3e-4, "{kind} {time}: {far} {turned}");
 				assert_eq!((smooth, soft), (kind != 2, kind == 0));
 			}
 		}
