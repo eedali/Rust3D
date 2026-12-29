@@ -31,7 +31,7 @@ pub use doc::Document;
 pub use id::{Arena, Datablock, Id};
 pub use r3d_derive::{Reflect, ReflectEnum};
 pub use reflect::{PropInfo, PropKind, Reflect};
-pub use session::{Mode, Session, data_dir};
+pub use session::{Mode, Session, data_dir, program};
 pub use transform::Delta;
 pub use value::{DataKind, DataRef, PropError, PropMap, Value};
 

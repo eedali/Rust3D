@@ -19,7 +19,6 @@ fn drum() -> std::path::PathBuf {
 	p
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn an_agent_cuts_a_film() {
 	let (a, b, music) = (film("one", [180, 40, 40]), film("two", [40, 40, 180]), drum());
 	let still = dir().join("still.png");
@@ -86,7 +85,6 @@ fn an_agent_cuts_a_film() {
 	let _ = std::fs::remove_file(out);
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn proxies_stand_in() {
 	let a = film("one", [180, 40, 40]);
 	seq::media::set_proxy_folder(Some(dir().join("proxies")));
@@ -123,7 +121,6 @@ fn big(name: &str, k: usize) -> std::path::PathBuf {
 	p
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn full_size_films_in_time() {
 	let (a, b) = (big("a", 1), big("b", 2));
 	let mut s = session();
@@ -213,7 +210,7 @@ fn a_scene_with_an_edit_is_rendered_as_the_edit() {
 	let i = ::image::open(&p).unwrap().into_rgb8();
 	assert!(i.get_pixel(32, 18).0[0] > 200 && i.get_pixel(32, 18).0[1] < 40, "{:?}", i.get_pixel(32, 18));
 	// the film in the background has the sound too
-	if cfg!(windows) {
+	{
 		let f = dir().join(format!("edit-{}.mp4", std::process::id()));
 		let r = run(&mut s, "render.animation", json!({ "output": text(&f), "wait": true }));
 		assert_eq!((&r["done"], &r["error"]), (&json!(12), &Json::Null));

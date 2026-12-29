@@ -69,7 +69,6 @@ fn an_edit_is_rendered_with_its_scenes() {
 	assert!(s.run("render.still", json!({ "path": file("none.png") })).is_err() || apart(&cut, &still(&mut s, "none.png")) > 5.0);
 }
 
-#[cfg(windows)]
 #[test]
 fn a_render_has_the_sound_of_the_edit() {
 	let mut s = session();

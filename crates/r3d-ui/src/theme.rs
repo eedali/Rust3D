@@ -58,6 +58,15 @@ pub fn semibold() -> FontFamily {
 pub fn title(t: impl Into<String>, size: f32) -> RichText {
 	RichText::new(t).font(FontId::new(size, semibold())).color(BRIGHT)
 }
+/// Faces for Chinese, Japanese and Korean, that of the language on show first: they share signs that each writes in its
+/// own way. Names of files and things can be in any of them.
+fn eastern() -> [&'static str; 3] {
+	match crate::i18n::spoken().code {
+		"ja" => ["noto-jp", "noto-sc", "noto-kr"],
+		"ko" => ["noto-kr", "noto-sc", "noto-jp"],
+		_ => ["noto-sc", "noto-jp", "noto-kr"],
+	}
+}
 fn fonts() -> egui::FontDefinitions {
 	let mut f = egui::FontDefinitions::default();
 	egui_phosphor::add_to_fonts(&mut f, egui_phosphor::Variant::Regular);
@@ -73,11 +82,31 @@ fn fonts() -> egui::FontDefinitions {
 		l.extend(rest.iter().cloned());
 		f.families.insert(family, l);
 	}
+	for (name, bytes) in [
+		("noto-sc", &include_bytes!("../assets/fonts/NotoSansSC-Regular.otf")[..]),
+		("noto-jp", &include_bytes!("../assets/fonts/NotoSansJP-Regular.otf")[..]),
+		("noto-kr", &include_bytes!("../assets/fonts/NotoSansKR-Regular.otf")[..]),
+	] {
+		f.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
+	}
+	for l in f.families.values_mut() {
+		l.extend(eastern().map(String::from));
+	}
+	// words between lines of code
+	f.families.entry(FontFamily::Monospace).or_default().push("inter".into());
 	f
+}
+/// The faces follow the language, which can change at any time.
+pub fn follow_language(ctx: &egui::Context) {
+	let (id, now) = (egui::Id::unique("faces"), eastern()[0]);
+	if ctx.data(|d| d.get_temp(id)) != Some(now) {
+		ctx.data_mut(|d| d.insert_temp(id, now));
+		ctx.set_fonts(fonts());
+	}
 }
 
 pub fn apply(ctx: &egui::Context, scale: f32) {
-	ctx.set_fonts(fonts());
+	follow_language(ctx);
 	ctx.set_theme(egui::Theme::Dark);
 	ctx.set_zoom_factor(scale);
 	ctx.all_styles_mut(|s| {
@@ -181,4 +210,24 @@ pub fn dock(ctx: &egui::Context) -> egui_dock::Style {
 	d.tab.spacing = 2.0;
 	d.tab.hline_below_active_tab_name = true;
 	d
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	/// No language has a letter that the faces of the window cannot draw.
+	#[test]
+	fn every_letter_can_be_drawn() {
+		let ctx = egui::Context::default();
+		apply(&ctx, 1.0);
+		let _ = ctx.run_ui(Default::default(), |_| {});
+		for l in &crate::i18n::LANGUAGES {
+			let letters: std::collections::BTreeSet<char> = l.name.chars().chain(l.text.chars()).filter(|c| !c.is_control()).collect();
+			for f in [FontFamily::Proportional, medium(), semibold(), FontFamily::Monospace] {
+				let id = FontId::new(12.5, f);
+				let bad: String = ctx.fonts_mut(|f| letters.iter().filter(|c| !f.has_glyph(&id, **c)).collect());
+				assert!(bad.is_empty(), "{:?} cannot draw these letters of {}: {bad}", id.family, l.code);
+			}
+		}
+	}
 }

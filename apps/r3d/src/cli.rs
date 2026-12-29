@@ -208,7 +208,7 @@ r3d picture <out.png> [options]      what the window looks like, without opening
 --space NAME      workspace: Layout, Modeling, Shading ...
 --size WxH        1600x950      --scale S  size of everything (1)
 --shading S       Wire, Solid, Material or Rendered
---language tr     the texts in Turkish
+--language de     the texts in German; also cs es fi fr hu it ja ko nl pl pt-br ro ru sv tr uk vi zh
 these happen in the given order, before the picture is taken:
 --show ID         an editor to bring to the front: graph, nla, drivers, dopesheet ... or start: the start page
 --tool ID         a tool of the shelf: move, mesh.knife, measure ...
@@ -233,7 +233,11 @@ pub fn picture(a: &[String]) -> Result<()> {
 	let scale: f32 = get("--scale").and_then(|s| s.parse().ok()).unwrap_or(1.0);
 	let mut u = r3d_ui::headless::Headless::new(registry(), get("--open").map(Into::into), [w, h], scale)?;
 	u.addons(None);
-	r3d_ui::i18n::set_language((get("--language").is_some_and(|l| l == "tr")) as u8);
+	let language = get("--language");
+	r3d_ui::i18n::set_language(match &language {
+		Some(l) => r3d_ui::i18n::by_code(l).with_context(|| format!("no language '{l}'; there are {}", r3d_ui::i18n::LANGUAGES.iter().map(|l| l.code).collect::<Vec<_>>().join(" ")))?,
+		None => 0,
+	});
 	if get("--open").is_none() && !a.iter().any(|x| x == "--empty") {
 		u.start_scene();
 	}

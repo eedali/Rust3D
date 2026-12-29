@@ -18,11 +18,18 @@ impl Editor for Preferences {
 				// a switch far from its text is hard to read
 				ui.set_max_width(680.0);
 				panel(ui, "Interface", true, |ui| {
-					labelled(ui, tr("Language"), |ui, _| {
-						if let Some(i) = crate::widgets::segments(ui, i18n::language(), &[(0, "", "English"), (1, "", "Türkçe")]) {
-							i18n::set_language(i);
-							cx.prefs.language = Some(i);
-						}
+					labelled(ui, tr("Language"), |ui, w| {
+						crate::widgets::combo("language").width(w).height(300.0).selected_text(i18n::spoken().name).show_ui(ui, |ui| {
+							// two columns: all of them are seen at once
+							ui.columns(2, |c| {
+								for (i, l) in i18n::LANGUAGES.iter().enumerate() {
+									if c[2 * i / i18n::LANGUAGES.len()].selectable_label(l.number == i18n::language(), l.name).clicked() {
+										i18n::set_language(l.number);
+										cx.prefs.language = Some(l.number);
+									}
+								}
+							});
+						});
 					});
 					let mut s = cx.prefs.scale as f64;
 					if labelled(ui, tr("Size"), |ui, w| Num { min: Some(0.6), max: Some(3.0), step: Some(0.01), ..Default::default() }.show(ui, &mut s, w)).0.changed() {
@@ -36,6 +43,7 @@ impl Editor for Preferences {
 					crate::widgets::check(ui, &mut cx.prefs.orbit_selection, tr("Orbit Around Selection"));
 					crate::widgets::check(ui, &mut cx.prefs.zoom_to_mouse, tr("Zoom to Mouse Position"));
 					crate::widgets::check(ui, &mut cx.prefs.emulate_middle, tr("Alt + Left Mouse as Middle Mouse"));
+					crate::widgets::check(ui, &mut cx.prefs.alt_right, tr("Alt + Right Mouse as Middle Mouse"));
 				});
 				panel(ui, "Files", true, |ui| {
 					crate::widgets::check(ui, &mut cx.prefs.autosave, tr("Save a copy by itself every few minutes"));
@@ -43,7 +51,7 @@ impl Editor for Preferences {
 				panel(ui, "Agents", true, |ui| {
 					crate::widgets::check(ui, &mut cx.prefs.agents, tr("Let agents on this computer work in this window"));
 					ui.label(RichText::new(tr("Connect Claude Code with this command:")).color(theme::DIM));
-					let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or("r3d".into());
+					let exe = r3d_core::program().map(|p| p.display().to_string()).unwrap_or("r3d".into());
 					let c = format!("claude mcp add rust3d -- \"{exe}\" mcp --bridge");
 					ui.horizontal_wrapped(|ui| {
 						ui.monospace(&c);
@@ -92,7 +100,7 @@ impl Editor for Shortcuts {
 		}
 		let reg = cx.s.reg.clone();
 		let q = fold(&self.query);
-		let l: Vec<&r3d_core::Command> = reg.iter().filter(|c| q.is_empty() || fold(&format!("{} {} {} {}", c.id, c.label, tr_in("command", c.label), c.keys.join(" "))).contains(&q)).collect();
+		let l: Vec<&r3d_core::Command> = reg.iter().filter(|c| q.is_empty() || fold(&format!("{} {} {} {}", c.id, c.label, tr_in("command", c.label), c.keys.iter().map(|k| format!("{k} {}", crate::widgets::key_names(&keys::shown(&[k])))).collect::<Vec<_>>().join(" "))).contains(&q)).collect();
 		ScrollArea::vertical().auto_shrink(false).show_rows(ui, 20.0, l.len(), |ui, r| {
 			for i in r {
 				let c = l[i];
@@ -102,9 +110,9 @@ impl Editor for Shortcuts {
 					cell(0.42, tr_in("command", c.label).into()).on_hover_text(tr(c.doc));
 					cell(0.28, RichText::new(c.id).color(theme::DIM));
 					let own = cx.prefs.keys.get(c.id).cloned();
-					let t = if self.wait == Some(c.id) { tr("Press a key...").to_string() } else { own.clone().unwrap_or_else(|| {
+					let t = if self.wait == Some(c.id) { tr("Press a key...").to_string() } else { own.as_deref().map(crate::widgets::key_names).unwrap_or_else(|| {
 						// the same key in several places is told once
-						let mut l: Vec<String> = c.keys.iter().map(|k| keys::shown(&[k])).collect();
+						let mut l: Vec<String> = c.keys.iter().map(|k| crate::widgets::key_names(&keys::shown(&[k]))).collect();
 						let mut seen = Vec::new();
 						l.retain(|k| !seen.contains(k) && { seen.push(k.clone()); true });
 						l.join(", ")

@@ -315,7 +315,6 @@ fn pictures_in_the_preview() {
 }
 /// Files dropped on the timeline land where they were let go, with pictures and waveforms.
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn files() {
 	let mut h = window();
 	let f = common::film("one", [180, 60, 40]);
@@ -342,7 +341,6 @@ fn files() {
 }
 /// As in the window: pictures come from beside it, and playing keeps up with the clock.
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn playing() {
 	let mut h = window();
 	let f = common::film("one", [180, 60, 40]);

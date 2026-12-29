@@ -12,6 +12,7 @@ pub mod i18n;
 pub mod keys;
 pub mod logo;
 pub mod menus;
+mod middle;
 pub mod modal;
 #[cfg(not(windows))]
 mod numpad;
@@ -59,6 +60,7 @@ struct App {
 	title: String,
 	closing: bool,
 	welcome: Option<start::Welcome>,
+	right: middle::AltRight,
 }
 const PREFS: &str = "prefs";
 /// Another name than before the window got its present form: the old arrangements do not fit it.
@@ -146,7 +148,7 @@ impl App {
 			spaces = l.iter().map(Workspace::load).collect();
 			at = i.min(spaces.len() - 1);
 		}
-		let mut app = App { cx, spaces, at, bridge: None, title: String::new(), closing: false, seen: 0, welcome: None };
+		let mut app = App { cx, spaces, at, bridge: None, title: String::new(), closing: false, seen: 0, welcome: None, right: Default::default() };
 		if start.welcome && app.cx.prefs.welcome {
 			app.greet();
 		}
@@ -271,6 +273,7 @@ impl App {
 	}
 	fn frame(&mut self, ui: &mut egui::Ui) {
 		let ctx = ui.ctx().clone();
+		theme::follow_language(&ctx);
 		self.cx.finish_work();
 		addons::tend(&mut self.cx);
 		self.cx.presses = keys::presses(&ctx);
@@ -429,6 +432,9 @@ impl eframe::App for App {
 	}
 	fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
 		self.frame(ui);
+	}
+	fn raw_input_hook(&mut self, _: &egui::Context, i: &mut egui::RawInput) {
+		self.right.change(self.cx.prefs.alt_right, &mut i.events);
 	}
 	fn save(&mut self, s: &mut dyn eframe::Storage) {
 		eframe::set_value(s, PREFS, &self.cx.prefs);

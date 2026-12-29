@@ -18,7 +18,7 @@ Signs: **yes** works and has tests; **simpler** works, with the limits named; **
 | Parts of other files | yes | `library.append` copies, `library.link` follows the file and reads it again when it changed. Changes made here to a linked part last (modifiers, nodes, keys, settings one by one; the shape of a mesh as a whole), `library.list` names them and `library.reset` drops them. A linked collection is one instance; its parts are changed in place, not per instance |
 | Pictures: files, tiles, numbered sequences and films as textures | yes | packed into the project or beside it, `file.find_missing` finds moved ones |
 | Add-ons in Python inside the program | simpler | commands with parameters, menus, keys, panels, handlers, reload while writing; no modifiers, nodes, drawing into views or modal tools in Python |
-| Languages | simpler | English and Turkish; a language is one text file |
+| Languages | yes | 20, most of them machine translated; no writing from right to left; a language is one text file |
 | Shortcuts and menus | simpler | the ones people know from other 3D programs, F9 changes the last operation, Q keeps favourites. Missing: a clipped region of the view, the view in four parts, walking |
 | Systems | simpler | made and tested on Windows with an NVIDIA card. On Linux it builds and its tests pass on a card made of software (Mesa's lavapipe, without ray tracing hardware); a user has run the window on CachyOS with GNOME, Wayland and an RTX 5080: drawing, rendering, the denoiser, dialogs for files and sound work. For macOS the compiler accepts the code, for processors of Apple and Intel; it never ran. Nobody has worked with it on AMD or Intel cards yet |
 
@@ -104,7 +104,7 @@ Signs: **yes** works and has tests; **simpler** works, with the limits named; **
 | Masks from film | no | masks are drawn and keyed by hand |
 | Pictures of the viewport and `render.still` with the solid engine | simpler | not composited |
 | Video editor | yes | strips, transitions, effects, speed, sound, scenes as strips, films in and out |
-| Film files | simpler | through Windows (H.264, HEVC, AAC, MP3); on other systems picture sequences, WAV, FLAC and OGG only |
+| Film files | simpler | through Windows (H.264, HEVC, AAC, MP3); on other systems through the program `ffmpeg` (5.1 or newer), which has to be installed. Without it picture sequences, WAV, FLAC and OGG only |
 | Speakers in a scene (3D sound) | yes | distance, cone, direction, Doppler, several starts, loops; keyed volume. No keyed pitch |
 
 ## Simulation

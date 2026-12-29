@@ -51,7 +51,7 @@
 Rust3D is made on Windows with an NVIDIA card, and the releases are for Windows. On Linux it
 [builds](#building-from-source), its tests pass, and it was tried on one desktop so far: GNOME on Wayland with an NVIDIA card.
 For macOS the code compiles, and that is all that was checked. Nobody has worked with it on cards of AMD or Intel yet.
-Reports are welcome. Film files are read and written through Windows, elsewhere there are only rows of pictures.
+Reports are welcome. Film files are read and written through Windows, elsewhere through the program `ffmpeg` (5.1 or newer), which has to be installed.
 
 ### The first minutes
 
@@ -68,7 +68,9 @@ Reports are welcome. Film files are read and written through Windows, elsewhere 
 | Play the animation | Space |
 
 The line at the bottom of the window always says what the mouse does where it is. All keys are listed, and can be changed,
-under Shortcuts. The interface is in English; Turkish can be chosen in the Preferences.
+under Shortcuts. The interface is in English; 19 other languages can be chosen in the Preferences: Brazilian Portuguese,
+Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Korean, Polish, Romanian, Russian, Spanish, Swedish,
+Turkish, Ukrainian and Vietnamese. Most of them are machine translated, and [corrections are welcome](CONTRIBUTING.md#languages).
 
 ## What is in it
 
@@ -144,6 +146,9 @@ claude mcp add rust3d -- "C:/path/to/r3d.exe" mcp              works on its own,
 claude mcp add rust3d -- "C:/path/to/r3d.exe" mcp --bridge     works in the window you have open, while you watch
 ```
 
+On Linux it is `r3d` from a package, or the path of the AppImage or of `target/release/r3d`. The Preferences show the line for
+your program.
+
 [skills/r3d/SKILL.md](skills/r3d/SKILL.md) is a guide written for agents, with recipes.
 
 ## Speed
@@ -195,6 +200,7 @@ While developing, `cargo build --profile fast -p r3d` is quicker.
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`
 and `libasound2-dev` on Debian and Ubuntu. A driver for Vulkan has to be there, too. Dialogs for files are those of the desktop.
 With `zenity` an error that ends the program is told in a box, without it only on the console.
+Films, MP3 and AAC need `ffmpeg` (5.1 or newer), and so do the tests that use them.
 
 ### What is where
 

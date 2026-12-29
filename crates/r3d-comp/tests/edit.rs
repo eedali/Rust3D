@@ -88,7 +88,6 @@ fn trims() {
 	assert_eq!(strip(&s, "c").start, 87.0);
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn a_film_cannot_show_more_than_it_has() {
 	let p = film("one", [180, 40, 40]);
 	let mut s = session();
@@ -115,7 +114,6 @@ fn a_film_cannot_show_more_than_it_has() {
 	same(&s, &[("one", 1, 1, 21), ("one.001", 2, 21, 61)]);
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn splits_with_effects_keys_and_links() {
 	let mut s = session();
 	color(&mut s, "a", 1, 1, 61);
@@ -215,7 +213,6 @@ fn metas() {
 	assert!(!s.doc.active_scene().strips.iter().any(|x| !x.meta.is_empty()));
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn speeds() {
 	let p = film("one", [180, 40, 40]);
 	let mut s = session();

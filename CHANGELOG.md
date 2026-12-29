@@ -5,6 +5,25 @@ still change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- 18 more languages beside English and Turkish: Brazilian Portuguese, Chinese, Czech, Dutch, Finnish, French, German
+  ([#5](https://github.com/eedali/Rust3D/pull/5) by @Hervar77), Hungarian, Italian, Japanese, Korean, Polish, Romanian, Russian,
+  Spanish, Swedish, Ukrainian and Vietnamese. Most are machine translated and corrections are welcome:
+  Preferences > Interface > Language
+- Names in Chinese, Japanese and Korean can be read in every language
+- Alt and the right mouse button can stand for the middle one, in every editor: Preferences > Navigation
+  ([#6](https://github.com/eedali/Rust3D/pull/6) by @Hervar77)
+- Linux: films are written and read, and MP3 and AAC sounds, where the program `ffmpeg` is installed
+  ([#7](https://github.com/eedali/Rust3D/pull/7) by @Hervar77)
+- Linux: `tools/release.py` makes .tar.gz, .deb, .rpm, a package for Arch and an AppImage
+  ([#9](https://github.com/eedali/Rust3D/pull/9) by @Hervar77)
+- `.mcp.json` works on Linux and macOS, too
+
+### Fixed
+- Linux: small copies of films are kept in `~/.cache/Rust3D`, no longer in the folder for temporary files, which is emptied
+  ([#8](https://github.com/eedali/Rust3D/pull/8) by @Hervar77)
+- Buttons at the end of the bar of the node editor no longer lie over the names when the editor is narrow
+
 ## [0.2.1] - 2026-12-28
 
 ### Fixed

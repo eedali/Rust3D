@@ -1,4 +1,3 @@
-#![cfg(windows)]
 //! From a film to a camera in the scene, by commands only. The films are made here: a floor, a wall and boxes with
 //! spots on them, seen by a camera whose way is known.
 use glam::{DMat3, DVec2, DVec3, Vec3};

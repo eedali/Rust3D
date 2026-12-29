@@ -1,5 +1,5 @@
-//! Films in and out: MP4 with H.264 or HEVC and AAC sound, through what the operating system has built in (Media
-//! Foundation on Windows, on the graphics card where that is possible).
+//! Films in and out: MP4 with H.264 or HEVC and AAC sound. On Windows through what the system has built in (Media
+//! Foundation), elsewhere through the program ffmpeg; on the graphics card where that is possible.
 mod sound;
 mod yuv;
 #[cfg(windows)]

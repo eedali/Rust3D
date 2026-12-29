@@ -8,8 +8,15 @@ const SIZE: [f32; 2] = [1500.0, 900.0];
 fn window(reg: &std::sync::Arc<Registry>, st: &State) -> Headless {
 	let mut h = Headless::new(reg.clone(), None, SIZE, 1.0).unwrap();
 	h.silent();
+	speak();
 	open(&mut h, st);
 	h
+}
+/// `R3D_LANGUAGE=de` looks at the window in another language, whose words are longer.
+fn speak() {
+	if let Some(l) = std::env::var("R3D_LANGUAGE").ok().and_then(|l| r3d_ui::i18n::by_code(&l)) {
+		r3d_ui::i18n::set_language(l);
+	}
 }
 fn open(h: &mut Headless, st: &State) {
 	let s = h.session();
@@ -123,6 +130,7 @@ fn every_panel_can_be_read() {
 	let size = [440.0, 2600.0];
 	let mut h = Headless::new(reg.clone(), None, size, 1.0).unwrap();
 	h.silent();
+	speak();
 	h.unfold();
 	for (i, st) in states.iter().enumerate() {
 		open(&mut h, st);

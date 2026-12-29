@@ -16,7 +16,7 @@ A 3D and 2D studio in Rust: modelling, textures, materials, animation, rendering
 - The look of the window: "The window" in `docs/ARCHITECTURE.md`. Colours and corners come from `theme.rs`, buttons and boxes from
   `widgets.rs`; `r3d picture` makes a picture of the window without opening it.
 - A new command or setting shows up in the window, in MCP and on the command line by itself. Its translation goes into
-  `crates/r3d-ui/src/tr.txt`; a test fails when it is missing.
+  `crates/r3d-ui/lang/tr.txt`; a test fails when it is missing. The other languages: `python tools/languages.py` before a release.
 - Add-ons in Python: `python/addons` come with the program, `addons/` beside a project runs only after the user allowed it.
 
 ## Rules
@@ -29,7 +29,7 @@ A 3D and 2D studio in Rust: modelling, textures, materials, animation, rendering
 ## Running
 - `run.bat` (double click, or `run.bat scene.r3d`; `run.bat build` builds again). It builds first when the program is missing or
   its sources have changed, which takes about ten minutes.
-- Agents: `.mcp.json` (`rust3d` works without a window, `rust3d-window` drives the open one) uses `target/release/r3d.exe`.
+- Agents: `.mcp.json` (`rust3d` works without a window, `rust3d-window` drives the open one) uses `target/release/r3d`.
 
 ## Release
-- `python tools/release.py` builds and packs `dist/Rust3D-<version>-windows-x64.zip`. Steps before and after: `CONTRIBUTING.md`.
+- `python tools/release.py` builds and packs `dist/Rust3D-<version>-windows-x64.zip`; on Linux .tar.gz, .deb, .rpm, a package for Arch and an AppImage. Steps before and after: `CONTRIBUTING.md`.

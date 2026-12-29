@@ -200,7 +200,7 @@ pub fn caps_width(ui: &Ui, keys: &str) -> f32 {
 	split_keys(keys).iter().map(|k| cap(ui, k).1 + 3.0).sum::<f32>() - 3.0
 }
 fn cap(ui: &Ui, k: &str) -> (std::sync::Arc<egui::Galley>, f32) {
-	let g = ui.painter().layout_no_wrap(k.to_string(), FontId::new(10.5, theme::medium()), DIM);
+	let g = ui.painter().layout_no_wrap(crate::i18n::key(k).to_string(), FontId::new(10.5, theme::medium()), DIM);
 	let w = (g.size().x + 9.0).max(17.0);
 	(g, w)
 }
@@ -215,6 +215,10 @@ pub fn keycaps(ui: &mut Ui, keys: &str) {
 		ui.painter().rect(r, 4.0, theme::FIELD, Stroke::new(1.0, theme::EDGE), StrokeKind::Inside);
 		ui.painter().galley(r.center() - g.size() * 0.5, g, DIM);
 	}
+}
+/// The same in one text, `Strg+Umschalt+S`.
+pub fn key_names(keys: &str) -> String {
+	split_keys(keys).into_iter().map(crate::i18n::key).collect::<Vec<_>>().join("+")
 }
 /// The plus between keys divides them, the plus key does not.
 fn split_keys(keys: &str) -> Vec<&str> {
@@ -296,6 +300,20 @@ pub fn bar<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
 	});
 	line_below(ui, r.response.rect);
 	r.inner
+}
+/// The far end of a `bar`. Where the room is too small for it, it follows the rest and the wheel leads there.
+pub fn far_end(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+	let id = ui.scope_id().with("far end");
+	let before = ui.data(|d| d.get_temp::<f32>(id)).unwrap_or(0.0);
+	let layout = if ui.available_width() < before { Layout::left_to_right(Align::Center) } else { Layout::right_to_left(Align::Center) };
+	let now = ui.with_layout(layout, |ui| {
+		add(ui);
+		ui.min_rect().width()
+	}).inner;
+	if (now - before).abs() > 0.5 {
+		ui.data_mut(|d| d.insert_temp(id, now));
+		ui.ctx().request_repaint();
+	}
 }
 /// The same along the bottom of an editor, in a place that is already taken.
 pub fn foot<R>(ui: &mut Ui, r: Rect, add: impl FnOnce(&mut Ui) -> R) -> R {
@@ -503,7 +521,7 @@ pub(crate) fn pane_menu(ui: &mut Ui, n: Named) {
 	}
 	ui.separator();
 	let full = if n.full { (icon::ARROWS_IN, "Back to the Areas") } else { (icon::ARROWS_OUT, "Fill the Window") };
-	if ui.add(Button::new(format!("{}  {}", full.0, tr(full.1))).shortcut_text(RichText::new("Ctrl+Space").color(DIM))).clicked() {
+	if ui.add(Button::new(format!("{}  {}", full.0, tr(full.1))).shortcut_text(RichText::new(key_names("Ctrl+Space")).color(DIM))).clicked() {
 		w = Some(Pane::Full);
 		ui.close();
 	}

@@ -44,7 +44,7 @@ pub fn find<'a>(reg: &'a r3d_core::Registry, q: &str) -> Vec<&'a Command> {
 }
 /// Shortcut of a command as the user has it.
 pub fn shortcut(cx: &Cx, c: &Command) -> String {
-	cx.prefs.keys.get(c.id).map(|k| keys::shown(&[k])).unwrap_or_else(|| keys::shown(&c.keys))
+	crate::widgets::key_names(&cx.prefs.keys.get(c.id).map(|k| keys::shown(&[k])).unwrap_or_else(|| keys::shown(&c.keys)))
 }
 /// An entry of a menu that is put together by hand.
 #[derive(Clone, Copy, Debug)]
@@ -155,7 +155,7 @@ fn entry(cx: &mut Cx, ui: &mut Ui, e: &Entry, letter: Option<usize>) {
 			widgets::menu(ui, line(ui), |ui| scroll(ui, |ui| menu(cx, ui, p)));
 		}
 		Entry::Key(_, k) => {
-			if ui.add(egui::Button::new(line(ui)).shortcut_text(RichText::new(*k).color(DIM))).clicked() {
+			if ui.add(egui::Button::new(line(ui)).shortcut_text(RichText::new(crate::widgets::key_names(k)).color(DIM))).clicked() {
 				ui.close();
 				choose(cx, e);
 			}

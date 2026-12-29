@@ -113,7 +113,6 @@ fn speeds_and_pitch() {
 	like(&hear(&s, 1.0, 40.0)[10..], |i| (96000 - i - 10) as f32 / 96000.0 * 0.5, 2e-3);
 }
 #[test]
-#[cfg_attr(not(windows), ignore = "films can only be written on Windows")]
 fn the_same_in_pieces() {
 	// what the player asks for in small pieces is what a file gets
 	let (a, b) = (film("one", [180, 40, 40]), ramp("pieces", 44100, 60000));

@@ -84,6 +84,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Inter, the typeface of the window (crates/r3d-ui/assets/fonts), with fewer letters and digits of one width, made by
   tools/fonts.py. Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter), see
   crates/r3d-ui/assets/fonts/OFL.txt
+- Noto Sans for Chinese, Japanese and Korean (crates/r3d-ui/assets/fonts), with fewer signs, made by tools/fonts.py.
+  Copyright 2014-2021 Adobe (https://github.com/notofonts/noto-cjk), see crates/r3d-ui/assets/fonts/OFL-Noto.txt
 - Inter, split by script, the built-in font of 3D texts (crates/r3d-geom/assets). Copyright 2020 The Inter Project Authors, see
   crates/r3d-geom/assets/inter-OFL.txt
 

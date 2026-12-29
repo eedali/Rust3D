@@ -449,7 +449,20 @@ pub fn thumb(p: &Path, t: f64) -> Result<Picture> {
 // ---- proxies
 /// Where things live that can be made again.
 pub fn cache_folder() -> PathBuf {
-	std::env::var_os("LOCALAPPDATA").or_else(|| std::env::var_os("XDG_CACHE_HOME")).map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Rust3D").join("cache")
+	cache_among(|n| std::env::var_os(n).filter(|x| !x.is_empty()).map(PathBuf::from))
+}
+/// The folder for temporary files is the last choice: many systems keep it in memory and empty it when they start.
+fn cache_among(v: impl Fn(&str) -> Option<PathBuf>) -> PathBuf {
+	v("LOCALAPPDATA").or_else(|| v("XDG_CACHE_HOME")).or_else(|| v("HOME").map(|h| h.join(".cache"))).unwrap_or_else(std::env::temp_dir).join("Rust3D").join("cache")
+}
+#[cfg(test)]
+#[test]
+fn what_can_be_made_again_outlives_a_restart() {
+	let with = |l: &'static [(&str, &str)]| cache_among(|n| l.iter().find(|x| x.0 == n).map(|x| x.1.into()));
+	assert_eq!(with(&[("HOME", "/home/a")]), Path::new("/home/a/.cache/Rust3D/cache"));
+	assert_eq!(with(&[("HOME", "/home/a"), ("XDG_CACHE_HOME", "/big")]), Path::new("/big/Rust3D/cache"));
+	assert_eq!(with(&[("HOME", "/home/a"), ("LOCALAPPDATA", "/local")]), Path::new("/local/Rust3D/cache"));
+	assert_eq!(with(&[]), std::env::temp_dir().join("Rust3D").join("cache"));
 }
 static PROXIES: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// Keep small copies of films in another folder.

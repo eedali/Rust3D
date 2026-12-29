@@ -136,7 +136,8 @@ arrangement; only the shortcuts are the usual ones.
 - *The reference* in comments and tests is the studio whose `.blend` files are read and written here. How it behaves was learned by
   running it and measuring from outside (`tools/README.md`), never from its sources.
 - Tabs, long lines are fine, few and short comments that say why, English everywhere in the repository. Texts for people
-  go through `tr()` in the interface; Turkish lives in one table, `r3d-ui/src/tr.txt` (its head has the terms to keep to).
+  go through `tr()` in the interface; every other language is a table in `r3d-ui/lang` (the head has the terms to keep to).
+  The Turkish one has every text, the others may lag behind: what they lack is shown in English, `tools/languages.py` lists it.
   Sentences with values are templates: `trf("{} of {} vertices", ..)`; errors are translated where they are shown,
   `message()`; a word that means something else in one place has a line for it, `tr_in()`; names of nodes and sockets stay
   English, `node()`. `cargo test -p r3d texts` lists what has no translation and what was drawn without asking for one.
@@ -149,6 +150,7 @@ arrangement; only the shortcuts are the usual ones.
 - One top level structure per moment of the shutter gives true motion blur; every sample has its own time.
 - Realtime view and final picture are one renderer. There is no second set of materials for a rasteriser to keep in step.
 - Booleans use the Rust port of the Manifold library; most of the rest of `r3d-geom` is written here from papers.
-- Films are read and written by Windows (Media Foundation), so no FFmpeg has to be installed.
+- Films go through Media Foundation on Windows, so no FFmpeg has to be installed there. Elsewhere the program `ffmpeg` runs beside
+  this one; nothing of it is linked or shipped.
 - A `.blend` file is written with copies of the blocks in `r3d-io/data/blend_base.blend`, a file of the reference with one of
   everything (`tools/blend_base.py` makes it). So settings nobody here knows about keep the value a new block has there.

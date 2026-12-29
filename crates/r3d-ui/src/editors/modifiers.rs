@@ -147,7 +147,7 @@ pub fn show(cx: &mut Cx, ui: &mut Ui, o: Id<Object>) {
 						cx.run("modifier.remove", me(&m.name, &[]));
 					}
 					let more = widgets::dots(ui, |ui| {
-						if ui.add(egui::Button::new(tr("Apply")).shortcut_text("Ctrl A")).clicked() {
+						if ui.add(egui::Button::new(tr("Apply")).shortcut_text(crate::widgets::key_names("Ctrl+A"))).clicked() {
 							cx.run("modifier.apply", me(&m.name, &[]));
 						}
 						if ui.button(tr("Apply as Shape Key")).clicked() {
@@ -156,7 +156,7 @@ pub fn show(cx: &mut Cx, ui: &mut Ui, o: Id<Object>) {
 						if ui.button(tr("Save as Shape Key")).on_hover_text(tr("The modifier stays")).clicked() {
 							cx.run("modifier.apply", me(&m.name, &[("as_shape_key", true.into()), ("keep_modifier", true.into())]));
 						}
-						if ui.add(egui::Button::new(tr("Duplicate")).shortcut_text("Shift D")).clicked() {
+						if ui.add(egui::Button::new(tr("Duplicate")).shortcut_text(crate::widgets::key_names("Shift+D"))).clicked() {
 							duplicate(cx, o, &object, i);
 						}
 						if ui.button(tr("Copy to Selected")).clicked() {

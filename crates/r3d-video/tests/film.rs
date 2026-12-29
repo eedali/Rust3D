@@ -1,4 +1,3 @@
-#![cfg(windows)]
 //! A film with sound, written and read again.
 use r3d_video::{Codec, Options, Reader, Writer};
 
