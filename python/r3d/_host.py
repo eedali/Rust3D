@@ -7,7 +7,7 @@ from here   {"done": n, "result": ...} or {"done": n, "error": "...", "trace": "
             {"ask": m, "method": "run" | "tools/call" | "progress", "params": {...}}
             {"print": "..."}
 """
-import _thread, importlib.util, io, json, linecache, os, queue, sys, threading, traceback
+import _thread, importlib.util, io, json, linecache, os, queue, signal, sys, threading, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if __name__ == "__main__":
@@ -218,6 +218,8 @@ if __name__ == "__main__":
     os.dup2(2, 1)
     sys.stdout = sys.stderr = printer
     send({"hello": list(sys.version_info[:3]), "program": sys.executable})
+    # a program started in the background may have left it switched off, and then nothing could be stopped
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     threading.Thread(target=listen, daemon=True).start()
     while True:
         try:
