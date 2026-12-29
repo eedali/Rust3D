@@ -5,6 +5,8 @@ still change between minor versions.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 - 18 more languages beside English and Turkish: Brazilian Portuguese, Chinese, Czech, Dutch, Finnish, French, German
   ([#5](https://github.com/eedali/Rust3D/pull/5) by @Hervar77), Hungarian, Italian, Japanese, Korean, Polish, Romanian, Russian,
