@@ -14,6 +14,8 @@ still change between minor versions.
 - macOS: path tracing works with Metal. Things that stand still lie where they belong, and the first picture of a large scene
   is complete
 - macOS: Cmd+Q asks about unsaved work
+- Corner Pin with all corners in one place gives an empty picture on every graphics card
+- An add-on that hangs can be stopped, too, when the program was started in the background
 
 ## [0.3.0] - 2026-12-29
 
