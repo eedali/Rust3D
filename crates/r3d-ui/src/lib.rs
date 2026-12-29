@@ -273,6 +273,7 @@ impl App {
 	}
 	fn frame(&mut self, ui: &mut egui::Ui) {
 		let ctx = ui.ctx().clone();
+		theme::follow_language(&ctx);
 		self.cx.finish_work();
 		addons::tend(&mut self.cx);
 		self.cx.presses = keys::presses(&ctx);

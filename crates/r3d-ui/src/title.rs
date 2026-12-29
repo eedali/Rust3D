@@ -1,7 +1,7 @@
 //! The bar at the top of the window: the mark with the main menu, the file, the workspaces, Render, and what a window has
 //! at its corner. The bar at the bottom as well: what the mouse does, and what is going on.
 use crate::dock::{self, Workspace};
-use crate::i18n::{tr, tr_in};
+use crate::i18n::{after_colon, tr, tr_in};
 use crate::logo::{self, Part};
 use crate::theme::{self, ACCENT, DIM, TEXT};
 use crate::widgets::{self, RightMenu as _, icon_button, menu_from, tip};
@@ -464,7 +464,7 @@ fn hints(ui: &mut Ui, l: &'static str) {
 	let t = tr(l);
 	let font = FontId::proportional(11.0);
 	for (en, it) in l.split("   ").zip(t.split("   ")) {
-		let (Some((keys, _)), Some((_, text))) = (en.split_once(": "), it.split_once(": ")) else { continue };
+		let (Some((keys, _)), Some(text)) = (en.split_once(": "), after_colon(it)) else { continue };
 		// what does not fit is left out as a whole
 		let w = ui.painter().layout_no_wrap(text.into(), font.clone(), DIM).size().x + 24.0 + 22.0 * keys.matches('+').count() as f32;
 		if ui.available_width() < w {

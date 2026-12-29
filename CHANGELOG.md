@@ -6,7 +6,10 @@ still change between minor versions.
 ## [Unreleased]
 
 ### Added
-- German, beside English and Turkish: Preferences > Interface > Language
+- 18 more languages beside English and Turkish: Brazilian Portuguese, Chinese, Czech, Dutch, Finnish, French, German (by @Hervar77), Hungarian,
+  Italian, Japanese, Korean, Polish, Romanian, Russian, Spanish, Swedish, Ukrainian and Vietnamese. Most are machine translated and
+  corrections are welcome: Preferences > Interface > Language
+- Names in Chinese, Japanese and Korean can be read in every language
 - Alt and the right mouse button can stand for the middle one, in every editor: Preferences > Navigation
 - Linux: films are written and read, and MP3 and AAC sounds, where the program `ffmpeg` is installed
 - Linux: `tools/release.py` makes .tar.gz, .deb, .rpm, a package for Arch and an AppImage

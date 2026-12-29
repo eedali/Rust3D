@@ -68,7 +68,9 @@ Reports are welcome. Film files are read and written through Windows, elsewhere 
 | Play the animation | Space |
 
 The line at the bottom of the window always says what the mouse does where it is. All keys are listed, and can be changed,
-under Shortcuts. The interface is in English; Turkish and German can be chosen in the Preferences.
+under Shortcuts. The interface is in English; 19 other languages can be chosen in the Preferences: Brazilian Portuguese,
+Chinese, Czech, Dutch, Finnish, French, German, Hungarian, Italian, Japanese, Korean, Polish, Romanian, Russian, Spanish, Swedish,
+Turkish, Ukrainian and Vietnamese. Most of them are machine translated, and [corrections are welcome](CONTRIBUTING.md#languages).
 
 ## What is in it
 

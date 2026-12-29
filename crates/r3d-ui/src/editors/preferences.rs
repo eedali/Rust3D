@@ -18,11 +18,18 @@ impl Editor for Preferences {
 				// a switch far from its text is hard to read
 				ui.set_max_width(680.0);
 				panel(ui, "Interface", true, |ui| {
-					labelled(ui, tr("Language"), |ui, _| {
-						if let Some(i) = crate::widgets::segments(ui, i18n::language(), &i18n::LANGUAGES.map(|l| (l.0, "", l.2))) {
-							i18n::set_language(i);
-							cx.prefs.language = Some(i);
-						}
+					labelled(ui, tr("Language"), |ui, w| {
+						crate::widgets::combo("language").width(w).height(300.0).selected_text(i18n::spoken().name).show_ui(ui, |ui| {
+							// two columns: all of them are seen at once
+							ui.columns(2, |c| {
+								for (i, l) in i18n::LANGUAGES.iter().enumerate() {
+									if c[2 * i / i18n::LANGUAGES.len()].selectable_label(l.number == i18n::language(), l.name).clicked() {
+										i18n::set_language(l.number);
+										cx.prefs.language = Some(l.number);
+									}
+								}
+							});
+						});
 					});
 					let mut s = cx.prefs.scale as f64;
 					if labelled(ui, tr("Size"), |ui, w| Num { min: Some(0.6), max: Some(3.0), step: Some(0.01), ..Default::default() }.show(ui, &mut s, w)).0.changed() {

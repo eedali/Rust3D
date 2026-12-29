@@ -1,10 +1,10 @@
-//! Texts for people. English is the key; other languages are tables of `English = Translation` lines, where `\n` is a
-//! new line and `\=` an equals sign that belongs to the English text. `@place English = Translation` is for a word that
-//! means something else there, see `tr_in`.
+//! Texts for people. English is the key; other languages are tables of `English = Translation` lines in `lang`, where
+//! `\n` is a new line and `\=` an equals sign that belongs to the English text. `@place English = Translation` is for a
+//! word that means something else there, see `tr_in`. What a table does not have is shown in English.
 use rustc_hash::FxHashMap;
 use std::fmt::Display;
 use std::hash::{Hash, Hasher};
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 use std::sync::atomic::{AtomicU8, Ordering};
 
 static LANG: AtomicU8 = AtomicU8::new(0);
@@ -37,19 +37,61 @@ struct Table {
 	/// lines with holes, for messages that are made elsewhere
 	holes: Vec<(&'static str, &'static str)>,
 }
-static TURKISH: LazyLock<Table> = LazyLock::new(|| read(include_str!("tr.txt")));
-static GERMAN: LazyLock<Table> = LazyLock::new(|| read(include_str!("de.txt")));
-/// What can be chosen: number (kept in the preferences), code, own name.
-pub const LANGUAGES: [(u8, &str, &str); 3] = [(0, "en", "English"), (TR, "tr", "Türkçe"), (DE, "de", "Deutsch")];
+pub struct Language {
+	/// kept in the preferences: it stays with the language
+	pub number: u8,
+	pub code: &'static str,
+	/// what its speakers call it
+	pub name: &'static str,
+	pub(crate) text: &'static str,
+	table: OnceLock<Table>,
+}
+impl Language {
+	const fn new(number: u8, code: &'static str, name: &'static str, text: &'static str) -> Self {
+		Language { number, code, name, text, table: OnceLock::new() }
+	}
+	fn table(&self) -> &Table {
+		self.table.get_or_init(|| read(self.text))
+	}
+}
+macro_rules! language {
+	($n:expr, $code:literal, $name:literal) => {
+		Language::new($n, $code, $name, include_str!(concat!("../lang/", $code, ".txt")))
+	};
+}
+/// What can be chosen, in the order of the list. English is the first, a new language takes the next number.
+pub static LANGUAGES: [Language; 20] = [
+	Language::new(0, "en", "English", ""),
+	language!(3, "cs", "Čeština"),
+	language!(DE, "de", "Deutsch"),
+	language!(4, "es", "Español"),
+	language!(5, "fr", "Français"),
+	language!(6, "it", "Italiano"),
+	language!(7, "hu", "Magyar"),
+	language!(8, "nl", "Nederlands"),
+	language!(9, "pl", "Polski"),
+	language!(10, "pt-br", "Português (Brasil)"),
+	language!(11, "ro", "Română"),
+	language!(12, "fi", "Suomi"),
+	language!(13, "sv", "Svenska"),
+	language!(14, "vi", "Tiếng Việt"),
+	language!(TR, "tr", "Türkçe"),
+	language!(15, "ru", "Русский"),
+	language!(16, "uk", "Українська"),
+	language!(17, "zh", "简体中文"),
+	language!(18, "ja", "日本語"),
+	language!(19, "ko", "한국어"),
+];
 const TR: u8 = 1;
 const DE: u8 = 2;
-/// The table of the language on show; English needs none.
+/// The one on show.
+pub fn spoken() -> &'static Language {
+	let n = language();
+	LANGUAGES.iter().find(|l| l.number == n).unwrap_or(&LANGUAGES[0])
+}
+/// Its table; English needs none.
 fn table() -> Option<&'static Table> {
-	match language() {
-		TR => Some(&TURKISH),
-		DE => Some(&GERMAN),
-		_ => None,
-	}
+	Some(spoken()).filter(|l| l.number != 0).map(|l| l.table())
 }
 
 fn read(text: &'static str) -> Table {
@@ -94,7 +136,7 @@ impl Table {
 	}
 }
 
-/// One of `LANGUAGES`, by its number.
+/// One of `LANGUAGES`, by its number; one that is not there is English.
 pub fn set_language(l: u8) {
 	LANG.store(l, Ordering::Relaxed);
 	// read while the rest of the window gets ready
@@ -104,7 +146,7 @@ pub fn set_language(l: u8) {
 }
 /// The number of a language by its code, `de`.
 pub fn by_code(code: &str) -> Option<u8> {
-	LANGUAGES.iter().find(|l| l.1 == code).map(|l| l.0)
+	LANGUAGES.iter().find(|l| l.code == code).map(|l| l.number)
 }
 pub fn language() -> u8 {
 	LANG.load(Ordering::Relaxed)
@@ -195,7 +237,7 @@ pub fn message(s: &str) -> String {
 			}
 			let word = !before.ends_with('\'') && v.starts_with(char::is_lowercase);
 			// German nouns keep their capital
-			found.push(if !word { v.into() } else if language() == TR { small(message(v)) } else { message(v) });
+			found.push(if !word { v.into() } else if language() == DE { message(v) } else { small(message(v)) });
 			before = q;
 			rest = &rest[at + q.len()..];
 		}
@@ -213,30 +255,43 @@ pub fn lower(s: &str) -> String {
 pub fn messages(l: &[String]) -> String {
 	l.iter().map(|m| message(m)).collect::<Vec<_>>().join("\n")
 }
-/// Small letters at the beginning, in Turkish.
+/// What follows a colon. Chinese and Japanese have a wide one, without a space.
+pub(crate) fn after_colon(t: &str) -> Option<&str> {
+	t.split_once(": ").or_else(|| t.split_once('：')).map(|x| x.1)
+}
+/// Small letters at the beginning, in the language on show.
 fn small(s: String) -> String {
 	let mut c = s.chars();
 	match (c.next(), c.clone().next()) {
-		(Some('I'), Some(b)) if b.is_lowercase() => format!("ı{}", c.as_str()),
+		(Some('I'), Some(b)) if b.is_lowercase() && language() == TR => format!("ı{}", c.as_str()),
 		(Some('İ'), _) => format!("i{}", c.as_str()),
 		(Some(a), Some(b)) if b.is_lowercase() || b == ' ' => a.to_lowercase().chain(c).collect(),
 		_ => s,
 	}
 }
-/// Small letters without the marks of the alphabet, for searching: `Işık`, `ISIK` and `isik` are one word.
+/// Letters by the one without a mark that people type for them.
+const MARKS: [&str; 18] = [
+	"aàáâãäåāăąảạấầẩẫậắằẳẵặ", "cçćč", "dďđ", "eèéêëēėęěẻẽẹếềểễệ", "gğģ", "iìíîïīįıỉĩị", "lĺľł", "nñńňņ", "oòóôõöøőỏọốồổỗộớờởỡợơ", "rŕř", "sśşšș", "tţťț", "uùúûüūůűųủũụứừửữựư", "yýÿỳỷỹỵ", "zźżž",
+	"её", "гґ", "kķ",
+];
+/// Small letters without the marks of the alphabet, for searching: `Işık`, `ISIK` and `isik` are one word. The two ways to
+/// write Japanese sounds are one, too.
 pub fn fold(s: &str) -> String {
-	let one = |c: char| match c {
-		'ı' | 'I' | 'İ' | 'î' | 'Î' => 'i',
-		'ş' | 'Ş' => 's',
-		'ç' | 'Ç' => 'c',
-		'ğ' | 'Ğ' => 'g',
-		'ö' | 'Ö' => 'o',
-		'ü' | 'Ü' | 'û' | 'Û' => 'u',
-		'â' | 'Â' | 'ä' | 'Ä' => 'a',
-		c => c,
-	};
-	// the dot of a decomposed capital İ
-	s.replace(['ß', 'ẞ'], "ss").chars().filter(|c| *c != '\u{307}').map(one).flat_map(char::to_lowercase).collect()
+	static PLAIN: LazyLock<FxHashMap<char, char>> = LazyLock::new(|| MARKS.iter().flat_map(|l| l.chars().skip(1).map(|c| (c, l.chars().next().unwrap()))).collect());
+	let mut out = String::with_capacity(s.len());
+	for c in s.chars().flat_map(char::to_lowercase) {
+		match c {
+			c if c.is_ascii() => out.push(c),
+			'ß' => out.push_str("ss"),
+			'æ' => out.push_str("ae"),
+			'œ' => out.push_str("oe"),
+			// marks on their own, such as the dot of a decomposed capital İ
+			'\u{300}'..='\u{36f}' => {}
+			'ァ'..='ヶ' => out.extend(char::from_u32(c as u32 - 0x60)),
+			c => out.push(PLAIN.get(&c).copied().unwrap_or(c)),
+		}
+	}
+	out
 }
 /// Every word of what was typed (folded) is in the English text or in its translation.
 pub fn finds(q: &str, text: &str) -> bool {
@@ -264,23 +319,35 @@ mod tests {
 		assert_eq!(t.holes.len(), 1);
 		assert!(t.get("nothing").is_none());
 	}
-	/// Every table has every text, and each line the holes of its English.
+	/// Numbers and codes are those of one language each, and a line of any table has the holes of its English.
 	#[test]
-	fn tables_say_the_same() {
+	fn tables_fit_the_program() {
+		for (i, l) in LANGUAGES.iter().enumerate() {
+			assert!(LANGUAGES[..i].iter().all(|o| o.number != l.number && o.code != l.code && o.name != l.name), "{} is there twice", l.code);
+		}
 		// `{}` and `{1}`, not the braces of JSON
 		let holes = |s: &str| s.split('{').skip(1).filter(|p| p.split_once('}').is_some_and(|p| p.0.chars().all(|c| c.is_ascii_digit()))).count();
-		for (name, a, b) in [("tr.txt", &*TURKISH, &*GERMAN), ("de.txt", &*GERMAN, &*TURKISH)] {
-			let missing: Vec<_> = b.any.values().map(|t| t.0).chain(b.exact.keys().copied()).filter(|s| a.get(s).is_none()).collect();
-			assert!(missing.is_empty(), "{name} has no line for {missing:#?}");
-			let bad: Vec<_> = a.any.values().copied().chain(a.exact.iter().map(|t| (*t.0, *t.1))).filter(|(en, own)| holes(en) != holes(own) || own.is_empty()).collect();
-			assert!(bad.is_empty(), "{name}: other holes than in English: {bad:#?}");
+		for l in &LANGUAGES[1..] {
+			let t = l.table();
+			let bad: Vec<_> = t.any.values().copied().chain(t.exact.iter().map(|t| (*t.0, *t.1))).filter(|(en, own)| holes(en) != holes(own) || own.is_empty()).collect();
+			assert!(bad.is_empty(), "{}.txt: other holes than in English: {bad:#?}", l.code);
+			// `Left: select   Middle: turn` is shown part by part
+			let parts = |s: &str| s.split("   ").map(|p| after_colon(p).is_some()).collect::<Vec<_>>();
+			let bad: Vec<_> = t.any.values().filter(|(en, own)| en.contains("   ") && en.contains(": ") && parts(en) != parts(own)).collect();
+			assert!(bad.is_empty(), "{}.txt: other parts than in English: {bad:#?}", l.code);
+		}
+	}
+	#[test]
+	fn searching_does_without_marks() {
+		for (a, b) in [("Größe", "grosse"), ("Éclairage", "eclairage"), ("Světlo", "svetlo"), ("Światło", "swiatlo"), ("Ánh sáng", "anh sang"), ("Đường", "duong"), ("Räätälöity", "raataloity"), ("Ещё", "еще"), ("ライト", "らいと"), ("Ștergere", "stergere"), ("光源", "光源"), ("한국어", "한국어")] {
+			assert_eq!(fold(a), b);
 		}
 	}
 	#[test]
 	#[ignore = "timings"]
 	fn timings() {
 		let t = std::time::Instant::now();
-		let table = read(include_str!("tr.txt"));
+		let table = read(include_str!("../lang/tr.txt"));
 		println!("read {} lines: {:?}", table.any.len() + table.exact.len(), t.elapsed());
 		let words = ["Location", "Rotation Mode", "edge Length", "Not in the table", "Select every element of the mesh, or none, or the others"];
 		let t = std::time::Instant::now();
