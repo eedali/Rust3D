@@ -7,6 +7,8 @@ still change between minor versions.
 
 ### Added
 - macOS: `run-macos.sh` builds the program and opens the window
+- macOS: films are written and read, and MP3 and AAC sounds, by the system itself, with the chip for films where there is one.
+  `ffmpeg` is needed only for films macOS does not read, such as MKV
 
 ### Fixed
 - macOS: path tracing works with Metal. Things that stand still lie where they belong, and the first picture of a large scene

@@ -18,6 +18,12 @@ fn missing(e: std::io::Error) -> anyhow::Error {
 	}
 	anyhow!("ffmpeg: {e}")
 }
+/// Has the person installed it?
+#[cfg(target_os = "macos")]
+pub fn there() -> bool {
+	static THERE: LazyLock<bool> = LazyLock::new(|| ["ffmpeg", "ffprobe"].iter().all(|p| Command::new(p).arg("-version").stdin(Stdio::null()).output().is_ok_and(|o| o.status.success())));
+	*THERE
+}
 /// A name that is a file and nothing else, whatever is in it.
 fn file(p: &Path) -> Result<std::ffi::OsString> {
 	let mut s = std::ffi::OsString::from("file:");

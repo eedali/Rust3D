@@ -1,13 +1,21 @@
 //! Films in and out: MP4 with H.264 or HEVC and AAC sound. On Windows through what the system has built in (Media
-//! Foundation), elsewhere through the program ffmpeg; on the graphics card where that is possible.
+//! Foundation) and on macOS (AVFoundation), elsewhere through the program ffmpeg; on the graphics card where that is possible.
 mod sound;
 mod yuv;
 #[cfg(windows)]
 #[path = "windows.rs"]
 mod imp;
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+#[path = "macos.rs"]
+mod imp;
+#[cfg(not(any(windows, target_os = "macos")))]
 #[path = "other.rs"]
 mod imp;
+/// For what the system does not read. Nothing is written with it there.
+#[cfg(target_os = "macos")]
+#[path = "other.rs"]
+#[allow(dead_code)]
+mod ffmpeg;
 
 pub use imp::{Reader, Writer};
 pub use sound::{SoundReader, write_wav};
