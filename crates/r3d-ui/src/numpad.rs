@@ -86,7 +86,14 @@ pub fn run(name: &str, o: NativeOptions, make: AppCreator<'_>) -> Result<()> {
 		*out.borrow_mut() = app.as_ref().map(|_| ()).map_err(|e| anyhow!("{e}"));
 		app
 	});
-	let mut events = EventLoop::<UserEvent>::with_user_event().build().context("no connection to the window system")?;
+	let mut events = EventLoop::<UserEvent>::with_user_event();
+	#[cfg(target_os = "macos")]
+	{
+		use winit::platform::macos::EventLoopBuilderExtMacOS;
+		// Cmd+Q of that menu ends the program without a question about unsaved work; without it the key arrives here
+		events.with_default_menu(false);
+	}
+	let mut events = events.build().context("no connection to the window system")?;
 	// declared after the event loop, so that the window is gone before the connection is
 	let mut app = Listen(eframe::create_native(name, o, make, &events));
 	events.run_app_on_demand(&mut app)?;
