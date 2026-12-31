@@ -479,6 +479,22 @@ fn every_tool_and_panel_shows() {
 		fine(&mut h);
 	}
 }
+#[test]
+fn the_right_button_opens_the_menu_of_strokes_in_the_scene() {
+	let mut h = window();
+	run(&mut h, "drawing.add", json!({ "name": "D" }));
+	run(&mut h, "mode.set", json!({ "mode": "draw" }));
+	let p = h.view().unwrap();
+	h.point(p.x, p.y);
+	let before = h.written();
+	for on in [true, false] {
+		h.button(egui::PointerButton::Secondary, on);
+	}
+	h.frames(4);
+	let new: Vec<String> = h.written().into_iter().filter(|t| !before.contains(t)).collect();
+	assert!(new.len() > 3, "a menu with entries: {new:?}");
+	fine(&mut h);
+}
 /// Two thousand hand-drawn lines of a hundred points: `cargo test -p r3d-ui --test canvas heavy -- --ignored --nocapture`.
 #[test]
 #[ignore = "speed"]

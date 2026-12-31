@@ -6,17 +6,20 @@ still change between minor versions.
 ## [Unreleased]
 
 ### Added
-- macOS: `run-macos.sh` builds the program and opens the window
+- macOS, as a beta: `run-macos.sh` builds the program and opens the window. This and everything else about macOS below is
+  [#10](https://github.com/eedali/Rust3D/pull/10) by @rr-rosendahl
 - macOS: `tools/release.py` makes a .dmg, and a double click on a `.r3d` file opens it in the program from there
 - macOS: films are written and read, and MP3 and AAC sounds, by the system itself, with the chip for films where there is one.
   `ffmpeg` is needed only for films macOS does not read, such as MKV
 
 ### Fixed
+- The right mouse button opens a menu in every mode of the 3D view. Except for editing meshes and curves it was an empty box, on every
+  system (reported by @heikostark)
 - macOS: path tracing works with Metal. Things that stand still lie where they belong, and the first picture of a large scene
   is complete
 - macOS: Cmd+Q asks about unsaved work
-- Corner Pin with all corners in one place gives an empty picture on every graphics card
-- An add-on that hangs can be stopped, too, when the program was started in the background
+- Corner Pin with all corners in one place gives an empty picture on every graphics card ([#10](https://github.com/eedali/Rust3D/pull/10))
+- An add-on that hangs can be stopped, too, when the program was started in the background ([#10](https://github.com/eedali/Rust3D/pull/10))
 
 ## [0.3.0] - 2026-12-29
 
