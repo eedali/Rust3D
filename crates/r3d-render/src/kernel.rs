@@ -55,7 +55,9 @@ pub fn preprocess(src: &str, d: &Defines) -> Result<String> {
 		} else if let Some(desc) = t.strip_prefix("#ray ").filter(|_| stack.last().is_none_or(|s| s.0)) {
 			// the shader compiler only takes fixed places in an array of ray tracing structures
 			let n = d.get("BATCH").max(1);
-			if n == 1 {
+			if d.get("ONE_TLAS") != 0 {
+				out.push_str(&format!("rayQueryInitialize(&q, tlas, RayDesc({desc}));\n"));
+			} else if n == 1 {
 				out.push_str(&format!("rayQueryInitialize(&q, tlas[0], RayDesc({desc}));\n"));
 			} else {
 				let cases: String = (1..n).map(|i| format!("case {i}u: {{ rayQueryInitialize(&q, tlas[{i}], RayDesc({desc})); }} ")).collect();

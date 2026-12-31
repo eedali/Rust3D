@@ -131,10 +131,11 @@ fn c_split(t: texture_2d<f32>, at: vec2f, d: f32) -> vec4f { let a = c_look(t, a
 //@ c_pin: c_foot
 // A square onto four corners (Heckbert 1989), looked at from the other side
 fn c_square(a: vec2f, b: vec2f, c: vec2f, d: vec2f) -> mat3x3f { // (0,0) (1,0) (1,1) (0,1)
-	let s = a - b + c - d; let u = b - c; let v = d - c; let k = u.x * v.y - u.y * v.x; let g = (s.x * v.y - s.y * v.x) / k; let h = (u.x * s.y - u.y * s.x) / k;
+	let s = a - b + c - d; let u = b - c; let v = d - c; let k0 = u.x * v.y - u.y * v.x; let k = select(k0, 1., k0 == 0.); let g = (s.x * v.y - s.y * v.x) / k; let h = (u.x * s.y - u.y * s.x) / k;
 	return mat3x3f(vec3f(b - a + g * b, g), vec3f(d - a + h * d, h), vec3f(a, 1.));
 }
-fn c_inverse(m: mat3x3f) -> mat3x3f { let a = cross(m[1], m[2]); let b = cross(m[2], m[0]); let c = cross(m[0], m[1]); let d = dot(m[0], a); return transpose(mat3x3f(a / d, b / d, c / d)); }
+// corners in one line have no inside: then every place lies beside the picture, and no card divides by 0
+fn c_inverse(m: mat3x3f) -> mat3x3f { let a = cross(m[1], m[2]); let b = cross(m[2], m[0]); let c = cross(m[0], m[1]); let d = dot(m[0], a); if (d == 0.) { return mat3x3f(vec3f(0.), vec3f(0.), vec3f(-1., -1., 1.)); } return transpose(mat3x3f(a / d, b / d, c / d)); }
 fn c_to(m: mat3x3f, p: vec2f) -> vec2f { let q = m * vec3f(p, 1.); return q.xy / q.z; }
 //@ c_dist:
 fn c_box(p: vec2f, mid: vec2f, half: vec2f, turn: f32) -> f32 { let c = cos(turn); let s = sin(turn); let d = p - mid; let q = abs(vec2f(d.x * c + d.y * s, d.y * c - d.x * s)) - half; return length(max(q, vec2f(0.))) + min(max(q.x, q.y), 0.); }

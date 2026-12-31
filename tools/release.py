@@ -1,5 +1,5 @@
 """Builds Rust3D for others and packs it: dist/Rust3D-<version>-<system>.zip and its SHA-256.
-On Linux it makes the packages of `linux_packages.py` instead.
+On Linux it makes the packages of `linux_packages.py` instead, on macOS the .dmg of `macos_package.py`.
 
     python tools/release.py               build and pack
     python tools/release.py --no-build    pack what was built last
@@ -16,11 +16,12 @@ WINDOWS = os.name == "nt"
 TRIPLE = re.search(r"host: (\S+)", subprocess.run(["rustc", "-vV"], capture_output=True, text=True, check=True).stdout)[1]
 VERSION = re.search(r'^version = "(.+?)"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.M)[1]
 LINUX = sys.platform == "linux"
-SYSTEM = "windows-x64" if WINDOWS else "linux-x64" if TRIPLE == "x86_64-unknown-linux-gnu" else TRIPLE
+MACOS = sys.platform == "darwin"
+SYSTEM = "windows-x64" if WINDOWS else "linux-x64" if TRIPLE == "x86_64-unknown-linux-gnu" else {"aarch64-apple-darwin": "macos-arm64", "x86_64-apple-darwin": "macos-x64"}.get(TRIPLE, TRIPLE)
 NAME = f"Rust3D-{VERSION}-{SYSTEM}"
 HOME = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo")
 EXE = OUT / TRIPLE / "release" / ("r3d.exe" if WINDOWS else "r3d")
-SHIPPED = EXE.with_name("r3d-stripped") if LINUX else EXE
+SHIPPED = EXE.with_name("r3d-stripped") if LINUX or MACOS else EXE
 LICENCE = re.compile(r"^(licen[sc]e|copying|copyright|notice|unlicense|ofl)", re.I)
 
 
@@ -43,6 +44,8 @@ def check():
     if LINUX:
         # what is only for debuggers is several times as large as the program; on Windows it is in a file of its own
         subprocess.run(["strip", "-o", str(SHIPPED), str(EXE)], check=True)
+    if MACOS:
+        subprocess.run(["strip", "-S", "-x", "-o", str(SHIPPED), str(EXE)], check=True)
     b = SHIPPED.read_bytes().lower()
     # `/root`, the home in a container, is an ordinary word in files of USD
     home = HOME if Path.home() == Path("/root") else Path.home()
@@ -106,10 +109,15 @@ def pack():
     shutil.copytree(ROOT / "docs", to / "docs", ignore=skip)
     for f in ("README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         shutil.copy2(ROOT / f, to)
-    (to / "THIRD-PARTY-LICENSES.txt").write_text(licences(), encoding="utf-8", newline="\n")
+    (to / "THIRD-PARTY-LICENSES.txt").write_bytes(licences().encode())
     if SYSTEM == "linux-x64":
         import linux_packages
         for file in linux_packages.pack(to, ROOT, dist, NAME, VERSION):
+            tell(file)
+        return
+    if MACOS:
+        import macos_package
+        for file in macos_package.pack(to, ROOT, dist, NAME, VERSION):
             tell(file)
         return
     file = dist / f"{NAME}.zip"
@@ -122,7 +130,7 @@ def pack():
 
 def tell(file):
     digest = hashlib.sha256(file.read_bytes()).hexdigest()
-    file.with_name(file.name + ".sha256").write_text(f"{digest}  {file.name}\n", encoding="utf-8", newline="\n")
+    file.with_name(file.name + ".sha256").write_bytes(f"{digest}  {file.name}\n".encode())
     print(f"{file}\n{file.stat().st_size / 1e6:.0f} MB, sha256 {digest}")
 
 

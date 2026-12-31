@@ -3,7 +3,7 @@
 | Tool | What it does |
 |---|---|
 | `fetch_oidn.py` | downloads Open Image Denoise into `oidn/`, where programs built here find it |
-| `release.py` | builds and packs a release |
+| `release.py` | builds and packs a release, with `linux_packages.py` on Linux and `macos_package.py` on macOS |
 | `asset_sheet.py` | pictures of the materials and node groups that come with the program |
 | `fonts.py` | makes the fonts of the window from a release of Inter |
 | `blend_*.py` | measures the files and the behaviour of the reference, see below |

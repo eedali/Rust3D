@@ -18,6 +18,25 @@ fn missing(e: std::io::Error) -> anyhow::Error {
 	}
 	anyhow!("ffmpeg: {e}")
 }
+/// Where `ffmpeg` or `ffprobe` is. A program opened from the Finder gets a short PATH without the folders of Homebrew and MacPorts,
+/// so on macOS the usual ones are looked through after it.
+fn program(name: &str) -> PathBuf {
+	if !cfg!(target_os = "macos") {
+		return name.into();
+	}
+	let path = std::env::var_os("PATH").unwrap_or_default();
+	find(name, std::env::split_paths(&path).chain(["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"].map(PathBuf::from)))
+}
+/// The first folder that has it, or the name alone.
+fn find(name: &str, mut folders: impl Iterator<Item = PathBuf>) -> PathBuf {
+	folders.find_map(|d| Some(d.join(name)).filter(|p| p.is_file())).unwrap_or_else(|| name.into())
+}
+/// Has the person installed it?
+#[cfg(target_os = "macos")]
+pub fn there() -> bool {
+	static THERE: LazyLock<bool> = LazyLock::new(|| ["ffmpeg", "ffprobe"].iter().all(|p| Command::new(program(p)).arg("-version").stdin(Stdio::null()).output().is_ok_and(|o| o.status.success())));
+	*THERE
+}
 /// A name that is a file and nothing else, whatever is in it.
 fn file(p: &Path) -> Result<std::ffi::OsString> {
 	let mut s = std::ffi::OsString::from("file:");
@@ -25,7 +44,7 @@ fn file(p: &Path) -> Result<std::ffi::OsString> {
 	Ok(s)
 }
 fn ffmpeg(level: &str) -> Command {
-	let mut c = Command::new("ffmpeg");
+	let mut c = Command::new(program("ffmpeg"));
 	c.args(["-hide_banner", "-nostdin", "-nostats", "-y", "-loglevel", level]);
 	c
 }
@@ -261,7 +280,7 @@ fn number(m: &HashMap<String, String>, k: &str) -> Option<f64> {
 	v.is_finite().then_some(v)
 }
 fn ffprobe(p: &Path, args: &[&str]) -> Result<String> {
-	let o = Command::new("ffprobe").args(["-v", "error", "-protocol_whitelist", "file,crypto,data"]).args(args).arg(file(p)?).stdin(Stdio::null()).output().map_err(missing)?;
+	let o = Command::new(program("ffprobe")).args(["-v", "error", "-protocol_whitelist", "file,crypto,data"]).args(args).arg(file(p)?).stdin(Stdio::null()).output().map_err(missing)?;
 	if !o.status.success() {
 		let e = String::from_utf8_lossy(&o.stderr);
 		return Err(anyhow!("{}", e.lines().last().unwrap_or("ffprobe")).context(format!("{} is no film this computer can read", p.display())));
@@ -583,5 +602,24 @@ impl Sound {
 		}
 		self.any = true;
 		Ok(Some(b.as_chunks::<4>().0.iter().map(|c| f32::from_le_bytes(*c)).collect()))
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	#[test]
+	fn a_program_is_found_beside_the_path() {
+		let d = std::env::temp_dir().join(format!("r3d-find-{}", std::process::id()));
+		let (a, b, c) = (d.join("a"), d.join("b"), d.join("c"));
+		// a folder of that name is no program
+		std::fs::create_dir_all(a.join("ffmpeg")).unwrap();
+		for x in [&b, &c] {
+			std::fs::create_dir_all(x).unwrap();
+			std::fs::write(x.join("ffmpeg"), "").unwrap();
+		}
+		assert_eq!(find("ffmpeg", [a.clone(), b.clone(), c].into_iter()), b.join("ffmpeg"));
+		assert_eq!(find("ffmpeg", [a].into_iter()), PathBuf::from("ffmpeg"));
+		std::fs::remove_dir_all(d).unwrap();
 	}
 }

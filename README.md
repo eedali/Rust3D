@@ -43,15 +43,17 @@
 
 | | Needed | Better |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit; Linux when built from source | |
+| System | Windows 10 or 11, 64 bit; Linux and macOS when built from source | |
 | Processor | with AVX2 (Intel since 2013, AMD since 2015) | many cores |
-| Graphics card | Vulkan or DirectX 12, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
+| Graphics card | Vulkan, DirectX 12 or Metal, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
 | Python | only for add-ons and scripts | 3.9 or later |
 
 Rust3D is made on Windows with an NVIDIA card, and the releases are for Windows. On Linux it
 [builds](#building-from-source), its tests pass, and it was tried on one desktop so far: GNOME on Wayland with an NVIDIA card.
-For macOS the code compiles, and that is all that was checked. Nobody has worked with it on cards of AMD or Intel yet.
-Reports are welcome. Film files are read and written through Windows, elsewhere through the program `ffmpeg` (5.1 or newer), which has to be installed.
+On macOS it was tried on one machine with an M1 Pro: it builds, the window works and rays are traced by Metal. Nobody has worked
+with it on cards of AMD or Intel yet.
+Reports are welcome. Film files are read and written through Windows or macOS, on Linux through the program `ffmpeg` (5.1 or newer), which has to
+be installed.
 
 ### The first minutes
 
@@ -196,6 +198,17 @@ cargo build --release -p r3d        about ten minutes; the program is target/rel
 
 On Windows `run.bat` does all of that when it is needed, and then opens the window. Without the denoiser everything else works.
 While developing, `cargo build --profile fast -p r3d` is quicker.
+
+On macOS `./run-macos.sh` does the same: it fetches the denoiser, builds what has changed and opens the window. It needs the
+command line tools of Xcode (`xcode-select --install`) beside Rust; the program is `target/release/r3d`. Films need nothing else.
+Video formats that macOS cannot read by itself, such as MKV or WebM, work once `ffmpeg` (5.1 or newer) is installed; it is used
+only for those. It is found on the `PATH` and in the folders of Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`) and MacPorts
+(`/opt/local/bin`), also when the app is started from the Finder. An `ffmpeg` downloaded by hand belongs in `/usr/local/bin`,
+together with `ffprobe`.
+`python3 tools/release.py` packs a `.dmg` into `dist/`. The app is not signed with an Apple developer certificate, so macOS blocks its
+first start after a download. To allow it, choose "Open Anyway" in System Settings > Privacy & Security.
+Once it has been opened, a double click on a `.r3d` file opens it there. Cameras of RED name their films `.R3D`, too: which program
+opens such files is chosen in the Finder, with Get Info > Open with > Change All.
 
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`
 and `libasound2-dev` on Debian and Ubuntu. A driver for Vulkan has to be there, too. Dialogs for files are those of the desktop.
