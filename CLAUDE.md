@@ -33,4 +33,4 @@ A 3D and 2D studio in Rust: modelling, textures, materials, animation, rendering
 - Agents: `.mcp.json` (`rust3d` works without a window, `rust3d-window` drives the open one) uses `target/release/r3d`.
 
 ## Release
-- `python tools/release.py` builds and packs `dist/Rust3D-<version>-windows-x64.zip`; on Linux .tar.gz, .deb, .rpm, a package for Arch and an AppImage. Steps before and after: `CONTRIBUTING.md`.
+- `python tools/release.py` builds and packs `dist/Rust3D-<version>-windows-x64.zip`; on Linux .tar.gz, .deb, .rpm, a package for Arch and an AppImage; on macOS a .dmg. Steps before and after: `CONTRIBUTING.md`.
