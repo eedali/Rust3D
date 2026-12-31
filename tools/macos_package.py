@@ -38,7 +38,6 @@ def app(files, root, to, version, work):
     for n in BESIDE:
         (inside / "MacOS" / n).symlink_to(f"../Resources/{n}")
     icon(root / "docs/logo/icon.png", own / "Rust3D.icns", work)
-    # files of the type .r3d are not announced: macOS hands them over in a way the window does not listen to yet
     oldest = re.search(r"minos (\S+)", run("otool", "-l", program))[1]
     (inside / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "io.github.eedali.rust3d",
@@ -53,6 +52,9 @@ def app(files, root, to, version, work):
         "LSApplicationCategoryType": "public.app-category.graphics-design",
         "LSMinimumSystemVersion": oldest,
         "NSHighResolutionCapable": True,
+        # a double click on a project opens it here. Not as the owner of all such files: cameras of RED name theirs .R3D, too
+        "CFBundleDocumentTypes": [{"CFBundleTypeName": "Rust3D project", "CFBundleTypeRole": "Editor", "LSHandlerRank": "Default", "CFBundleTypeIconFile": "Rust3D", "LSItemContentTypes": ["io.github.eedali.rust3d.project"]}],
+        "UTExportedTypeDeclarations": [{"UTTypeIdentifier": "io.github.eedali.rust3d.project", "UTTypeDescription": "Rust3D project", "UTTypeConformsTo": ["public.data", "public.content"], "UTTypeTagSpecification": {"public.filename-extension": ["r3d"]}}],
     }))
     # from the inside out: a signature holds what lies in the folder
     for lib in sorted((own / "oidn").glob("*.dylib")):

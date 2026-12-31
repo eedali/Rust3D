@@ -204,6 +204,8 @@ command line tools of Xcode (`xcode-select --install`) beside Rust; the program 
 Who has films macOS does not read, such as MKV or WebM, can install `ffmpeg` (5.1 or newer); it is used for those only.
 `python3 tools/release.py` packs a `.dmg` into `dist/`. The program in it is not signed with an account at Apple, so macOS stops it
 at the first start when it came from the net: allow it in System Settings > Privacy & Security with "Open Anyway".
+Once it has been opened, a double click on a `.r3d` file opens it there. Cameras of RED name their films `.R3D`, too: which program
+opens such files is chosen in the Finder, with Get Info > Open with > Change All.
 Opened from the Finder it does not see an `ffmpeg` of Homebrew; started from a terminal it does.
 
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`

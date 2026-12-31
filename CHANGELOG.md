@@ -7,7 +7,7 @@ still change between minor versions.
 
 ### Added
 - macOS: `run-macos.sh` builds the program and opens the window
-- macOS: `tools/release.py` makes a .dmg
+- macOS: `tools/release.py` makes a .dmg, and a double click on a `.r3d` file opens it in the program from there
 - macOS: films are written and read, and MP3 and AAC sounds, by the system itself, with the chip for films where there is one.
   `ffmpeg` is needed only for films macOS does not read, such as MKV
 

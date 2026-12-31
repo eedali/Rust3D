@@ -43,6 +43,11 @@ unicode-segmentation.workspace = true
 [target.'cfg(not(windows))'.dependencies]
 winit.workspace = true
 
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-foundation.workspace = true
+
 [dev-dependencies]
 png.workspace = true
 r3d-video.workspace = true

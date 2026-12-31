@@ -3853,6 +3853,7 @@ name = "r3d-ui"
 version = "0.3.0"
 dependencies = [
  "anyhow",
+ "block2 0.6.2",
  "bytemuck",
  "eframe",
  "egui",
@@ -3862,6 +3863,8 @@ dependencies = [
  "glam 0.34.4",
  "image",
  "log",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
  "parking_lot",
  "png",
  "r3d-2d",
