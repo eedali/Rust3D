@@ -5,6 +5,8 @@ pub mod cx;
 pub mod dialog;
 pub mod dock;
 pub mod editors;
+#[cfg(target_os = "macos")]
+mod finder;
 pub mod flat;
 pub mod gizmo;
 pub mod headless;
@@ -97,7 +99,11 @@ fn window(reg: Arc<Registry>, open: Option<PathBuf>) -> Result<()> {
 	let setup = egui_wgpu::WgpuSetupExisting { instance: gpu.instance.clone(), adapter: gpu.adapter.clone(), device: gpu.device.clone(), queue: gpu.queue.clone() };
 	let view = egui::ViewportBuilder::default().with_inner_size([1600.0, 950.0]).with_maximized(true).with_min_inner_size([760.0, 480.0]).with_decorations(false).with_title(r3d_core::APP_NAME).with_drag_and_drop(true).with_icon(app_icon());
 	let o = eframe::NativeOptions { viewport: view, renderer: eframe::Renderer::Wgpu, wgpu_options: egui_wgpu::WgpuConfiguration { wgpu_setup: egui_wgpu::WgpuSetup::Existing(setup), ..Default::default() }, persist_window: true, ..Default::default() };
+	#[cfg(target_os = "macos")]
+	finder::listen();
 	let make: eframe::AppCreator<'_> = Box::new(move |c| {
+			#[cfg(target_os = "macos")]
+			let open = open.or(finder::come_in(&c.egui_ctx).pop());
 			let get = |s: &dyn eframe::Storage| (eframe::get_value(s, PREFS), eframe::get_value(s, SPACES));
 			let (prefs, spaces) = c.storage.map(get).unwrap_or_default();
 			let state = c.wgpu_render_state.clone().context("no graphics device in the window")?;
@@ -395,6 +401,10 @@ impl App {
 		}
 	}
 	fn dropped(&mut self, ctx: &egui::Context) {
+		#[cfg(target_os = "macos")]
+		if let Some(p) = finder::come_in(ctx).pop() {
+			self.cx.leave = Some(Then::Run("file.open", json!({ "path": p })));
+		}
 		let l: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
 		if l.is_empty() || editors::sequencer::dropped(&mut self.cx, &l, ctx.input(|i| i.pointer.latest_pos())) {
 			return;

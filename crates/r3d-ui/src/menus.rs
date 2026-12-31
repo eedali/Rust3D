@@ -272,7 +272,8 @@ pub fn favorites(cx: &mut Cx, ui: &mut Ui) {
 }
 /// Which menus exist below the top level, for the header of an editor.
 pub fn exists(cx: &Cx, path: &str) -> bool {
-	made(cx, path).is_some() || cx.s.reg.iter().any(|c| c.menu == path || c.menu.starts_with(path) && c.menu.as_bytes().get(path.len()) == Some(&b'/'))
+	// commands that are in no menu have an empty path, which is no menu
+	!path.is_empty() && (made(cx, path).is_some() || cx.s.reg.iter().any(|c| c.menu == path || c.menu.starts_with(path) && c.menu.as_bytes().get(path.len()) == Some(&b'/')))
 }
 
 /// The menus of the program itself: File, Edit, Render, Window, Help.

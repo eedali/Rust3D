@@ -4,6 +4,7 @@ use common::*;
 use r3d_comp::seq;
 use r3d_core::*;
 use serde_json::json;
+use std::sync::LazyLock;
 
 const RATE: u32 = 48000;
 /// Left and right of some frames.
@@ -18,11 +19,15 @@ fn loud(v: &[[f32; 2]]) -> [f32; 2] {
 fn pitch(v: &[[f32; 2]]) -> f32 {
 	v.windows(2).filter(|w| w[0][0] <= 0.0 && w[1][0] > 0.0).count() as f32 / (v.len() as f32 / RATE as f32)
 }
-/// Three seconds of a 500 Hz tone with a mean of 0.5 / sqrt 2.
+/// Three seconds of a 500 Hz tone with a mean of 0.5 / sqrt 2. Written once: the tests run side by side, and one must not read
+/// what another has just begun.
 fn tone() -> String {
-	let p = dir().join("speaker tone.wav");
-	r3d_video::write_wav(&p, RATE, 1, &(0..144000).map(|i| (i as f32 / 96.0 * std::f32::consts::TAU).sin() * 0.5).collect::<Vec<_>>(), 32).unwrap();
-	text(&p)
+	static TONE: LazyLock<String> = LazyLock::new(|| {
+		let p = dir().join("speaker tone.wav");
+		r3d_video::write_wav(&p, RATE, 1, &(0..144000).map(|i| (i as f32 / 96.0 * std::f32::consts::TAU).sin() * 0.5).collect::<Vec<_>>(), 32).unwrap();
+		text(&p)
+	});
+	TONE.clone()
 }
 /// A camera in the middle that looks along +Y, and a speaker.
 fn scene(at: [f32; 3]) -> Session {

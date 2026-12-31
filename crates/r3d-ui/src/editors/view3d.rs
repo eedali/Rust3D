@@ -796,7 +796,7 @@ impl View3d {
 			}
 			if cx.press("X") || cx.press("Delete") {
 				let m = match context(cx) { "edit" => "Delete", "curve" => "Delete", "armature" => "Armature/Delete", _ => "" };
-				if !m.is_empty() && menus::exists(cx, m) {
+				if menus::exists(cx, m) {
 					cx.popup = Some((m.into(), at));
 				} else if cx.s.mode == Mode::Object {
 					cx.run("object.delete", json!({}));

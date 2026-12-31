@@ -37,21 +37,38 @@
 
 ### Download
 
+**Windows**
+
 1. Get `Rust3D-<version>-windows-x64.zip` from the [releases](https://github.com/eedali/Rust3D/releases) and unpack it.
 2. Start `r3d.exe`. Windows may warn about a program it does not know, because the file is not signed: choose "More info",
    then "Run anyway".
 
+**Linux (beta)**
+
+1. Get `Rust3D-<version>-linux-x64.AppImage` from the newest release marked "Linux (beta)" in the
+   [releases](https://github.com/eedali/Rust3D/releases).
+2. Make it executable with `chmod +x` and start it. It needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), a driver
+   for Vulkan, and `ffmpeg` for films.
+
+**macOS (beta)**
+
+There is no download yet: [`./run-macos.sh`](#building-from-source) builds the program and opens it.
+
 | | Needed | Better |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit; Linux when built from source | |
-| Processor | with AVX2 (Intel since 2013, AMD since 2015) | many cores |
-| Graphics card | Vulkan or DirectX 12, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
+| System | Windows 10 or 11, 64 bit; Linux (beta); macOS (beta, built from source) | |
+| Processor | with AVX2 (Intel since 2013, AMD since 2015); on a Mac a chip of Apple | many cores |
+| Graphics card | Vulkan, DirectX 12 or Metal, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
 | Python | only for add-ons and scripts | 3.9 or later |
 
-Rust3D is made on Windows with an NVIDIA card, and the releases are for Windows. On Linux it
-[builds](#building-from-source), its tests pass, and it was tried on one desktop so far: GNOME on Wayland with an NVIDIA card.
-For macOS the code compiles, and that is all that was checked. Nobody has worked with it on cards of AMD or Intel yet.
-Reports are welcome. Film files are read and written through Windows, elsewhere through the program `ffmpeg` (5.1 or newer), which has to be installed.
+Rust3D is made and tested on Windows with an NVIDIA card. **Linux and macOS are a beta**: the program works there, but few
+people have tried it. On Linux it has been opened on CachyOS (GNOME and KDE, Wayland) and Mageia (KDE, X11), each time with an NVIDIA
+card. On macOS it was tried on one machine with an M1 Pro, where rays are traced by Metal. Nobody has reported from cards of AMD or
+Intel, or from a Mac with Intel, yet. Reports are welcome, for [Linux](https://github.com/eedali/Rust3D/issues/1) and for
+[macOS](https://github.com/eedali/Rust3D/issues/2).
+
+Film files are read and written through Windows or macOS, on Linux through the program `ffmpeg` (5.1 or newer), which has to be
+installed.
 
 ### The first minutes
 
@@ -196,6 +213,17 @@ cargo build --release -p r3d        about ten minutes; the program is target/rel
 
 On Windows `run.bat` does all of that when it is needed, and then opens the window. Without the denoiser everything else works.
 While developing, `cargo build --profile fast -p r3d` is quicker.
+
+On macOS `./run-macos.sh` does the same: it fetches the denoiser, builds what has changed and opens the window. It needs the
+command line tools of Xcode (`xcode-select --install`) beside Rust; the program is `target/release/r3d`. Films need nothing else.
+Video formats that macOS cannot read by itself, such as MKV or WebM, work once `ffmpeg` (5.1 or newer) is installed; it is used
+only for those. It is found on the `PATH` and in the folders of Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`) and MacPorts
+(`/opt/local/bin`), also when the app is started from the Finder. An `ffmpeg` downloaded by hand belongs in `/usr/local/bin`,
+together with `ffprobe`.
+`python3 tools/release.py` packs a `.dmg` into `dist/`. The app is not signed with an Apple developer certificate, so macOS blocks its
+first start after a download. To allow it, choose "Open Anyway" in System Settings > Privacy & Security.
+Once it has been opened, a double click on a `.r3d` file opens it there. Cameras of RED name their films `.R3D`, too: which program
+opens such files is chosen in the Finder, with Get Info > Open with > Change All.
 
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`
 and `libasound2-dev` on Debian and Ubuntu. A driver for Vulkan has to be there, too. Dialogs for files are those of the desktop.

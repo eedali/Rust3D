@@ -13,6 +13,10 @@ fn stamp(n: usize) -> Vec<u8> {
 fn number(rgb: &[u8], w: usize, h: usize) -> usize {
 	(0..8).filter(|b| rgb[(h / 2 * w + (b * 2 + 1) * w / 16) * 3] > 125).map(|b| 1 << b).sum()
 }
+/// macOS reads and writes films itself; ffmpeg is for what it does not know, and may be missing.
+fn installed() -> bool {
+	!cfg!(target_os = "macos") || Command::new("ffmpeg").arg("-version").output().is_ok()
+}
 struct Folder(PathBuf);
 impl Folder {
 	fn new(name: &str) -> Folder {
@@ -67,6 +71,12 @@ fn pictures_are_found_in_every_kind_of_file() {
 	let d = Folder::new("kinds");
 	let a = d.film();
 	every_picture_is_found(&a);
+	let odd = d.0.join("-100% [x]: 'y'.mp4");
+	std::fs::copy(&a, &odd).unwrap();
+	every_picture_is_found(&odd);
+	if !installed() {
+		return;
+	}
 	// pictures that need later ones, far between those that need none
 	let b = d.made("b.mkv", "", &a, "-c:v libx264 -bf 3 -g 250 -c:a copy");
 	every_picture_is_found(&b);
@@ -74,9 +84,6 @@ fn pictures_are_found_in_every_kind_of_file() {
 	every_picture_is_found(&d.made("c.ts", "", &b, "-c copy"));
 	// ten bits, and all colours for every pixel
 	every_picture_is_found(&d.made("d.mov", "", &a, "-c:v prores_ks -c:a copy"));
-	let odd = d.0.join("-100% [x]: 'y'.mp4");
-	std::fs::copy(&a, &odd).unwrap();
-	every_picture_is_found(&odd);
 }
 #[test]
 fn hevc_there_and_back() {
@@ -94,14 +101,27 @@ fn hevc_there_and_back() {
 }
 #[test]
 fn lying_pictures_are_turned() {
+	if !installed() {
+		return;
+	}
 	let d = Folder::new("turned");
-	let p = d.made("t.mp4", "-display_rotation 90", &d.film(), "-c copy");
-	let mut r = Reader::open(&p).unwrap();
-	assert_eq!((r.info.width, r.info.height), (H, W));
-	assert_eq!(r.next().unwrap().unwrap().1.len(), W * H * 3);
+	let a = d.film();
+	for (turn, w, h) in [(90, H, W), (180, W, H), (-90, H, W)] {
+		let p = d.made(&format!("t{turn}.mp4"), &format!("-display_rotation {turn}"), &a, "-c copy");
+		let mut r = Reader::open(&p).unwrap();
+		assert_eq!((r.info.width, r.info.height), (w, h));
+		let (_, v) = r.at(5.0 / 24.0).unwrap().unwrap();
+		let other = std::fs::read(d.made("t.rgb", "-ss 0.2083", &p, "-frames:v 1 -f rawvideo -pix_fmt rgb24")).unwrap();
+		assert_eq!(v.len(), other.len());
+		let off = v.iter().zip(&other).map(|(a, b)| a.abs_diff(*b) as u64).sum::<u64>() / v.len() as u64;
+		assert!(off < 4, "turned by {turn}: {off}");
+	}
 }
 #[test]
 fn a_late_sound_begins_late() {
+	if !installed() {
+		return;
+	}
 	let d = Folder::new("late");
 	let a = d.film();
 	let p = d.0.join("l.mp4");

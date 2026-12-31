@@ -325,7 +325,7 @@ impl Tracer {
 		let l = self.gpu.device.create_bind_group_layout(&BindGroupLayoutDescriptor {
 			label: Some("time"),
 			entries: &[
-				BindGroupLayoutEntry { binding: 0, visibility: ShaderStages::COMPUTE, ty: BindingType::AccelerationStructure { vertex_return: false }, count: NonZeroU32::new(n) },
+				BindGroupLayoutEntry { binding: 0, visibility: ShaderStages::COMPUTE, ty: BindingType::AccelerationStructure { vertex_return: false }, count: NonZeroU32::new(n).filter(|_| self.gpu.ray_array) },
 				BindGroupLayoutEntry { binding: 1, visibility: ShaderStages::COMPUTE, ty: storage_rw(), count: None },
 			],
 		});
@@ -344,7 +344,8 @@ impl Tracer {
 		self.eval.card.store(!job.final_quality && gpu.ray, std::sync::atomic::Ordering::Relaxed);
 		let scene = self.eval.scene(doc, &o);
 		let spp = job.samples.clamp(1, 1 << 20);
-		let batch = job.batch.clamp(1, 16).min(spp);
+		// without arrays of ray tracing structures a kernel sees one moment only
+		let batch = if gpu.ray && !gpu.ray_array { 1 } else { job.batch.clamp(1, 16).min(spp) };
 		let total = spp.next_multiple_of(batch);
 		// every sample has its own moment, spread evenly over the open shutter; where there are thousands, a few share one
 		let fine = total.min(4096);
@@ -547,7 +548,7 @@ impl Tracer {
 		let mut d = Defines::default();
 		stage.programs.defines(&mut d);
 		let through = if stage.programs.uses & (r3d_nodes::shader::uses::ALPHA | r3d_nodes::shader::uses::EMIT) != 0 { 48u32 } else if stage.catcher { 8 } else { 0 };
-		d.set("SOFT", !gpu.ray).set("BATCH", batch).set("CARDS", stage.cards).set("THROUGH", through).set("RAYS", job.rays.is_some()).set("GUIDE", job.guide && job.rays.is_none()).set("STUDIO", k.studio).set("BACKDROP", k.backdrop).set("ENV", k.env_w > 0);
+		d.set("SOFT", !gpu.ray).set("ONE_TLAS", gpu.ray && !gpu.ray_array).set("BATCH", batch).set("CARDS", stage.cards).set("THROUGH", through).set("RAYS", job.rays.is_some()).set("GUIDE", job.guide && job.rays.is_none()).set("STUDIO", k.studio).set("BACKDROP", k.backdrop).set("ENV", k.env_w > 0);
 		d.set("WORLD", k.nodes.is_some()).set("LIGHT_NODES", stage.light_nodes > 0).set("VOLUMES", stage.volumes).set("MEDIA", stage.volumes || k.fog != Vec3::ZERO);
 		d.set("NEE", stage.nee).set("LAMPS", stage.lights.len() as u32 > stage.cards).set("EMITTERS", stage.emitter_count > 0 && stage.nee).set("FOG", k.fog != Vec3::ZERO).set("CAMERA_KINDS", !plain).set("CATCHER", stage.catcher).set("HOLDOUT", stage.holdout);
 		for (n, on) in [("BLUR", r.filter_glossy > 0.0), ("SOFT_LAMPS", stage.lights.iter().any(|l| l.flags & 4 != 0)), ("OVAL", stage.lights.iter().any(|l| l.flags & 8 != 0)), ("WINDOWS", !stage.windows.is_empty()), ("FLOW", stage.flow)] {
@@ -623,7 +624,7 @@ impl Tracer {
 						return gpu.bind("time", &tl, &[self.tops.1.as_entire_binding(), self.film.as_entire_binding()]);
 					}
 					let set: Vec<&Tlas> = (0..batch).map(|k| &self.tlas[((b * batch + k) as u64 * steps as u64 / total as u64) as usize]).collect();
-					gpu.bind("time", &tl, &[BindingResource::AccelerationStructureArray(&set), self.film.as_entire_binding()])
+					gpu.bind("time", &tl, &[if gpu.ray_array { BindingResource::AccelerationStructureArray(&set) } else { BindingResource::AccelerationStructure(set[0]) }, self.film.as_entire_binding()])
 				})
 				.collect::<Vec<_>>()
 		})?;

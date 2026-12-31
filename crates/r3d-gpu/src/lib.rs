@@ -16,6 +16,8 @@ pub struct Gpu {
 	pub info: AdapterInfo,
 	/// hardware ray queries are available
 	pub ray: bool,
+	/// a kernel can see several ray tracing structures at once (not with Metal)
+	pub ray_array: bool,
 	/// arrays of textures can be indexed freely in shaders
 	pub bindless: bool,
 	pub timestamps: bool,
@@ -156,12 +158,13 @@ impl Gpu {
 			c.lock().get_or_insert_with(|| explain(&e));
 		}));
 		let ray = on.contains(Features::EXPERIMENTAL_RAY_QUERY);
+		let ray_array = on.contains(Features::EXPERIMENTAL_RAY_QUERY | Features::ACCELERATION_STRUCTURE_BINDING_ARRAY);
 		let bindless = on.contains(Features::TEXTURE_BINDING_ARRAY | Features::SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING | Features::PARTIALLY_BOUND_BINDING_ARRAY);
 		let timestamps = on.contains(Features::TIMESTAMP_QUERY | Features::TIMESTAMP_QUERY_INSIDE_ENCODERS);
 		log::info!("{} ({:?}), ray queries {ray}, bindless {bindless}", info.name, info.backend);
 		static COUNT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 		let id = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-		Ok(Arc::new(Gpu { instance, adapter, device, queue, info, ray, bindless, timestamps, id, complaint }))
+		Ok(Arc::new(Gpu { instance, adapter, device, queue, info, ray, ray_array, bindless, timestamps, id, complaint }))
 	}
 	/// Device shared by everything in this process that has no window of its own.
 	pub fn shared() -> Result<Arc<Gpu>> {
@@ -264,6 +267,12 @@ impl Gpu {
 	}
 	pub fn submit(&self, e: CommandEncoder) -> SubmissionIndex {
 		self.queue.submit([e.finish()])
+	}
+	/// Hand in the building of structures that others are made of next. wgpu 30 has no barrier for these with Metal: what is
+	/// built or traced from them too early misses them, so there they are waited for.
+	pub fn submit_structures(&self, e: CommandEncoder) -> Result<()> {
+		let i = self.submit(e);
+		if self.info.backend == Backend::Metal { self.wait(Some(i)) } else { Ok(()) }
 	}
 	/// Block until everything handed in so far (or up to `index`) is done.
 	pub fn wait(&self, index: Option<SubmissionIndex>) -> Result<()> {

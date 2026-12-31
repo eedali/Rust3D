@@ -604,7 +604,7 @@ impl Store {
 						}
 						let tf = (!single).then_some(transforms.len());
 						if !single {
-							transforms.extend(locals.iter().map(|m| rows(*m)));
+							transforms.extend(locals.iter().map(|m| if gpu.info.backend == Backend::Metal { columns(*m) } else { rows(*m) }));
 						}
 						let mut flags = if lead.mesh.of.is_some() { AccelerationStructureFlags::PREFER_FAST_BUILD } else { AccelerationStructureFlags::PREFER_FAST_TRACE };
 						if !single {
@@ -698,8 +698,8 @@ impl Store {
 			gpu.checked("ray tracing structure", || {
 				let mut e = gpu.encoder("build");
 				e.build_acceleration_structures(entries.iter(), []);
-				gpu.submit(e);
-			})?;
+				gpu.submit_structures(e)
+			})??;
 		}
 		self.sweep();
 		stage.errors = std::mem::take(&mut self.errors);
@@ -1352,6 +1352,10 @@ pub fn deformable(doc: &Document, o: Id<Object>) -> bool {
 }
 fn size_of_mesh(v: usize, t: usize) -> BlasTriangleGeometrySizeDescriptor {
 	BlasTriangleGeometrySizeDescriptor { vertex_format: VertexFormat::Float32x3, vertex_count: v as u32, index_format: Some(IndexFormat::Uint32), index_count: Some(t as u32 * 3), flags: AccelerationStructureGeometryFlags::OPAQUE }
+}
+/// Places inside a structure as Metal reads them: wgpu 30 turns those of whole instances round, but hands these on as they are.
+fn columns(m: Mat4) -> [f32; 12] {
+	std::array::from_fn(|i| m.col(i / 3)[i % 3])
 }
 /// First three rows, as the hardware wants them.
 pub fn rows(m: Mat4) -> [f32; 12] {

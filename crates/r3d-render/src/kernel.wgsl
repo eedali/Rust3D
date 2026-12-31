@@ -1,7 +1,10 @@
 // Path tracer. One dispatch follows BATCH paths per pixel, each at its own moment of the open shutter; a pixel whose path
 // has ended starts its next one at once.
-#if !SOFT
+#if !SOFT && !ONE_TLAS
 @group(2) @binding(0) var tlas: binding_array<acceleration_structure, BATCH>;
+#endif
+#if ONE_TLAS
+@group(2) @binding(0) var tlas: acceleration_structure;
 #endif
 @group(2) @binding(1) var<storage, read_write> film: array<vec4f>;
 

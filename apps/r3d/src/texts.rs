@@ -341,12 +341,13 @@ impl Bare {
 	fn look(&mut self, h: &mut Window, at: &str) {
 		// what people have named themselves stays as it is
 		let doc = serde_json::to_string(&h.session().doc).unwrap();
-		let card = r3d_gpu::Gpu::shared().unwrap().adapter.get_info().name;
+		let info = r3d_gpu::Gpu::shared().unwrap().adapter.get_info();
+		let (card, by) = (info.name.clone(), format!("{} ({:?})", info.name, info.backend));
 		// the line at the bottom is drawn in parts, with signs between them
 		let hints: String = r3d_ui::editors::LIST.iter().map(|e| r3d_ui::editors::hint(e.id)).collect();
 		for t in h.written() {
 			let mut deep = 0;
-			let rest: String = t.replace(&card, "").chars().filter(|c| { match c { '⟦' => deep += 1, '⟧' => { deep -= 1; return false } _ => {} } deep == 0 }).collect();
+			let rest: String = t.replace(&by, "").replace(&card, "").chars().filter(|c| { match c { '⟦' => deep += 1, '⟧' => { deep -= 1; return false } _ => {} } deep == 0 }).collect();
 			let named = |t: &str| doc.contains(&format!("\"{}\"", t.trim_matches(|c: char| !c.is_alphanumeric())));
 			// lines to copy, a script, the log of commands
 			let code = hints.contains(&format!(": {}", rest.trim())) || ["claude mcp add", "let n ="].iter().any(|c| rest.starts_with(c)) || rest.contains("{\"");

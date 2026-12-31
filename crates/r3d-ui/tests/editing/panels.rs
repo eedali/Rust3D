@@ -194,3 +194,32 @@ fn menus_name_commands_that_exist() {
 	let lost: Vec<&str> = r.iter().filter(|c| ["mesh.", "curve.", "lattice.", "text3d.", "uv.", "object.add_"].iter().any(|p| c.id.starts_with(p))).filter(|c| !named.contains(c.id) && c.keys.is_empty() && !rest.contains(&c.menu) && !c.menu.starts_with("Object") && !MOUSE.contains(&c.id)).map(|c| c.id).collect();
 	assert!(lost.is_empty(), "nobody finds {}", lost.join(", "));
 }
+/// Modes without a menu of their own for the right button show their main one, and never an empty box.
+#[test]
+fn the_right_button_opens_a_menu_with_entries_in_every_mode() {
+	let mut h = window();
+	let bones = json!({ "bones": [{ "name": "a", "head": [0, 0, 0], "tail": [0, 0, 1] }] });
+	for (add, how, mode, entry) in [
+		("object.add_mesh", json!({ "kind": "cube" }), "object", "Duplicate Linked"),
+		("object.add_mesh", json!({ "kind": "cube" }), "edit", "Delete Vertices"),
+		("object.add_curve", json!({ "kind": "bezier" }), "edit", "Delete Segment"),
+		("object.add_text", json!({ "text": "Hi" }), "edit", "Convert to Mesh"),
+		("object.add_lattice", json!({}), "edit", "Make Regular"),
+		("armature.create", bones.clone(), "edit", "Bone Roll"),
+		("armature.create", bones, "pose", "Inverse Kinematics"),
+	] {
+		run(&mut h, "file.new", json!({ "empty": true }));
+		run(&mut h, add, how);
+		run(&mut h, "mode.set", json!({ "mode": mode }));
+		h.frames(3);
+		assert!(h.text(entry).is_none(), "{add}, {mode}: {entry} is there before");
+		let p = h.view().unwrap();
+		click_with(&mut h, p, Modifiers::NONE, RIGHT);
+		h.frames(2);
+		assert!(h.text(entry).is_some(), "{add}, {mode}: no {entry} in {:?}", h.written());
+		h.key("Esc");
+		h.frames(3);
+		assert!(h.text(entry).is_none(), "{add}, {mode}: the menu is gone");
+	}
+	clean(&mut h);
+}

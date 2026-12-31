@@ -94,10 +94,13 @@ impl Rays {
 			tlas[0] = Some(TlasInstance::new(&blas, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], 0, 0xff));
 			let g = BlasTriangleGeometry { size: &size, vertex_buffer: &v, first_vertex: 0, vertex_stride: 12, index_buffer: None, first_index: None, transform_buffer: None, transform_buffer_offset: None };
 			let mut e = gpu.encoder("bake");
-			e.build_acceleration_structures([&BlasBuildEntry { blas: &blas, geometry: BlasGeometries::TriangleGeometries(vec![g]) }], [&tlas]);
+			e.build_acceleration_structures([&BlasBuildEntry { blas: &blas, geometry: BlasGeometries::TriangleGeometries(vec![g]) }], []);
+			gpu.submit_structures(e)?;
+			let mut e = gpu.encoder("bake");
+			e.build_acceleration_structures([], [&tlas]);
 			gpu.submit(e);
-			tlas
-		})?;
+			anyhow::Ok(tlas)
+		})??;
 		let store = |read_only| BindingType::Buffer { ty: BufferBindingType::Storage { read_only }, has_dynamic_offset: false, min_binding_size: None };
 		let uniform = BindingType::Buffer { ty: BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None };
 		let layout = gpu.layout("bake", ShaderStages::COMPUTE, &[uniform, store(true), store(false), BindingType::AccelerationStructure { vertex_return: false }]);
