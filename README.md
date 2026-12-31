@@ -202,12 +202,13 @@ While developing, `cargo build --profile fast -p r3d` is quicker.
 On macOS `./run-macos.sh` does the same: it fetches the denoiser, builds what has changed and opens the window. It needs the
 command line tools of Xcode (`xcode-select --install`) beside Rust; the program is `target/release/r3d`. Films need nothing else.
 Video formats that macOS cannot read by itself, such as MKV or WebM, work once `ffmpeg` (5.1 or newer) is installed; it is used
-only for those.
-`python3 tools/release.py` packs a `.dmg` into `dist/`. The program in it is not signed with an account at Apple, so macOS stops it
-at the first start when it came from the net: allow it in System Settings > Privacy & Security with "Open Anyway".
+only for those. It is found on the `PATH` and in the folders of Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`) and MacPorts
+(`/opt/local/bin`), also when the app is started from the Finder. An `ffmpeg` downloaded by hand belongs in `/usr/local/bin`,
+together with `ffprobe`.
+`python3 tools/release.py` packs a `.dmg` into `dist/`. The app is not signed with an Apple developer certificate, so macOS blocks its
+first start after a download. To allow it, choose "Open Anyway" in System Settings > Privacy & Security.
 Once it has been opened, a double click on a `.r3d` file opens it there. Cameras of RED name their films `.R3D`, too: which program
 opens such files is chosen in the Finder, with Get Info > Open with > Change All.
-Opened from the Finder it does not see an `ffmpeg` of Homebrew; started from a terminal it does.
 
 On Linux the same commands work. Beside Rust it needs a C compiler and the headers for sound: `build-essential`, `pkg-config`
 and `libasound2-dev` on Debian and Ubuntu. A driver for Vulkan has to be there, too. Dialogs for files are those of the desktop.

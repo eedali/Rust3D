@@ -741,6 +741,7 @@ unsafe impl Send for Reader {}
 fn either<T>(path: &Path, system: Result<T>, other: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
 	match system {
 		Err(e) if path.is_file() && ffmpeg::there() => other(path).map_err(|_| e),
+		Err(e) if path.is_file() => Err(anyhow!("{e:#}; the program ffmpeg may read it, once it is installed")),
 		r => r,
 	}
 }
