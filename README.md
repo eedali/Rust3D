@@ -37,23 +37,38 @@
 
 ### Download
 
+**Windows**
+
 1. Get `Rust3D-<version>-windows-x64.zip` from the [releases](https://github.com/eedali/Rust3D/releases) and unpack it.
 2. Start `r3d.exe`. Windows may warn about a program it does not know, because the file is not signed: choose "More info",
    then "Run anyway".
 
+**Linux (beta)**
+
+1. Get `Rust3D-<version>-linux-x64.AppImage` from the newest release marked "Linux (beta)" in the
+   [releases](https://github.com/eedali/Rust3D/releases).
+2. Make it executable with `chmod +x` and start it. It needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), a driver
+   for Vulkan, and `ffmpeg` for films.
+
+**macOS (beta)**
+
+There is no download yet: [`./run-macos.sh`](#building-from-source) builds the program and opens it.
+
 | | Needed | Better |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit; Linux and macOS when built from source | |
-| Processor | with AVX2 (Intel since 2013, AMD since 2015) | many cores |
+| System | Windows 10 or 11, 64 bit; Linux (beta); macOS (beta, built from source) | |
+| Processor | with AVX2 (Intel since 2013, AMD since 2015); on a Mac a chip of Apple | many cores |
 | Graphics card | Vulkan, DirectX 12 or Metal, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
 | Python | only for add-ons and scripts | 3.9 or later |
 
-Rust3D is made on Windows with an NVIDIA card, and the releases are for Windows. On Linux it
-[builds](#building-from-source), its tests pass, and it was tried on one desktop so far: GNOME on Wayland with an NVIDIA card.
-On macOS it was tried on one machine with an M1 Pro: it builds, the window works and rays are traced by Metal. Nobody has worked
-with it on cards of AMD or Intel yet.
-Reports are welcome. Film files are read and written through Windows or macOS, on Linux through the program `ffmpeg` (5.1 or newer), which has to
-be installed.
+Rust3D is made and tested on Windows with an NVIDIA card. **Linux and macOS are a beta**: the program works there, but few
+people have tried it. On Linux it has been opened on CachyOS (GNOME and KDE, Wayland) and Mageia (KDE, X11), each time with an NVIDIA
+card. On macOS it was tried on one machine with an M1 Pro, where rays are traced by Metal. Nobody has reported from cards of AMD or
+Intel, or from a Mac with Intel, yet. Reports are welcome, for [Linux](https://github.com/eedali/Rust3D/issues/1) and for
+[macOS](https://github.com/eedali/Rust3D/issues/2).
+
+Film files are read and written through Windows or macOS, on Linux through the program `ffmpeg` (5.1 or newer), which has to be
+installed.
 
 ### The first minutes
 
