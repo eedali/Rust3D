@@ -5,6 +5,8 @@ still change between minor versions.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### Added
 - macOS, as a beta: `run-macos.sh` builds the program and opens the window. This and everything else about macOS below is
   [#10](https://github.com/eedali/Rust3D/pull/10) by @rr-rosendahl
