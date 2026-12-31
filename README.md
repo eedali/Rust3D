@@ -201,7 +201,8 @@ While developing, `cargo build --profile fast -p r3d` is quicker.
 
 On macOS `./run-macos.sh` does the same: it fetches the denoiser, builds what has changed and opens the window. It needs the
 command line tools of Xcode (`xcode-select --install`) beside Rust; the program is `target/release/r3d`. Films need nothing else.
-Who has films macOS does not read, such as MKV or WebM, can install `ffmpeg` (5.1 or newer); it is used for those only.
+Video formats that macOS cannot read by itself, such as MKV or WebM, work once `ffmpeg` (5.1 or newer) is installed; it is used
+only for those.
 `python3 tools/release.py` packs a `.dmg` into `dist/`. The program in it is not signed with an account at Apple, so macOS stops it
 at the first start when it came from the net: allow it in System Settings > Privacy & Security with "Open Anyway".
 Once it has been opened, a double click on a `.r3d` file opens it there. Cameras of RED name their films `.R3D`, too: which program
