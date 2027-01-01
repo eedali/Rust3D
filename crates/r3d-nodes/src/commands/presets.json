@@ -654,7 +654,7 @@
 "Bottle Glass": {"in": "glass", "doc": "Green bottle, darker where it is thick", "view": "#2f6b3a", "alpha": 0.5, "nodes": {
 	"n": ["tex_noise", {"Vector": "@v", "Scale": 3, "Detail": 2}],
 	"b": ["bump", {"Height": "@n.Fac", "Distance": 0.012, "Strength": 0.25}],
-	"s": ["bsdf_glass", {"Color": "#ffffff", "IOR": 1.52, "Absorption": [6.0, 1.4, 5.0], "Normal": "@b"}]}},
+	"s": ["bsdf_glass", {"Color": "#ffffff", "IOR": 1.52, "Absorption": [1.8, 0.35, 1.5], "Normal": "@b"}]}},
 "Soap Bubble": {"in": "glass", "doc": "Almost nothing but its colours. For thin closed shells", "view": "#dfe6f2", "alpha": 0.15, "nodes": {
 	"n": ["tex_noise", {"Vector": "@v", "Scale": 1.6, "Detail": 4, "Distortion": 2.5}],
 	"t": ["map_range", {"Value": "@n.Fac", "From Min": 0.25, "From Max": 0.75, "To Min": 180, "To Max": 900}],
