@@ -45,18 +45,20 @@
 
 **Linux (beta)**
 
-1. Get `Rust3D-<version>-linux-x64.AppImage` from the newest release marked "Linux (beta)" in the
-   [releases](https://github.com/eedali/Rust3D/releases).
+1. Get `Rust3D-<version>-linux-x64.AppImage` from the [releases](https://github.com/eedali/Rust3D/releases).
 2. Make it executable with `chmod +x` and start it. It needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36), a driver
    for Vulkan, and `ffmpeg` for films.
 
 **macOS (beta)**
 
-There is no download yet: [`./run-macos.sh`](#building-from-source) builds the program and opens it.
+1. Get `Rust3D-<version>-macos-arm64.dmg` from the [releases](https://github.com/eedali/Rust3D/releases), open it and drag Rust3D onto
+   Applications. It is for Macs with a chip of Apple (M1 or later).
+2. The first start is blocked, because the app is not signed with a certificate of Apple. Allow it with "Open Anyway" in
+   System Settings > Privacy & Security.
 
 | | Needed | Better |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit; Linux (beta); macOS (beta, built from source) | |
+| System | Windows 10 or 11, 64 bit; Linux (beta); macOS (beta) | |
 | Processor | with AVX2 (Intel since 2013, AMD since 2015); on a Mac a chip of Apple | many cores |
 | Graphics card | Vulkan, DirectX 12 or Metal, with bindless textures | hardware ray tracing (NVIDIA RTX, AMD RX 6000 and later, Intel Arc): about ten times faster |
 | Python | only for add-ons and scripts | 3.9 or later |

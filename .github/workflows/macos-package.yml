@@ -1,0 +1,65 @@
+# Makes the .dmg of a version on a Mac of GitHub, for whoever makes a release without having one.
+# It runs by hand only: Actions > macOS package > Run workflow, or `gh workflow run macos-package.yml --ref v0.4.1`.
+# It publishes nothing. The .dmg and its SHA-256 are attached to the run; look at them, then attach them to the release.
+name: macOS package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-package
+  cancel-in-progress: true
+
+jobs:
+  arm64:
+    name: Chip of Apple
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versions
+        run: |
+          sw_vers
+          rustc -vV
+          cargo --version
+          python3 --version
+
+      - name: Build and pack
+        run: python3 tools/release.py
+
+      # as somebody does who has fetched it: out of the .dmg, in a folder that knows nothing of the sources
+      - name: Try the app
+        run: |
+          set -euo pipefail
+          hdiutil attach dist/*.dmg -mountpoint "$RUNNER_TEMP/disk" -nobrowse -readonly
+          cp -R "$RUNNER_TEMP/disk/Rust3D.app" "$RUNNER_TEMP/Rust3D.app"
+          hdiutil detach "$RUNNER_TEMP/disk"
+          cd "$RUNNER_TEMP"
+          codesign --verify --deep --strict Rust3D.app
+          plutil -p Rust3D.app/Contents/Info.plist
+          Rust3D.app/Contents/MacOS/r3d help | head -5
+          Rust3D.app/Contents/MacOS/r3d run object.add_empty '{"shape":"arrows"}'
+
+      # the card of these machines is a part of a real one, so this may fail without anything being wrong
+      - name: Try the window and a picture
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/look" && cd "$RUNNER_TEMP/look"
+          ../Rust3D.app/Contents/MacOS/r3d picture window.png
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64
+          path: |
+            dist/*.dmg
+            dist/*.dmg.sha256
+            ${{ runner.temp }}/look/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
