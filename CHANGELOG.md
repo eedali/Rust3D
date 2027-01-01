@@ -5,6 +5,8 @@ still change between minor versions.
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
 ### Added
 - macOS: a .dmg to download, for Macs with a chip of Apple. It is a beta, as the one for Linux is, and both are part of the same
   release as Windows from now on, so that programs which look for updates on GitHub find them (asked for by @mcolinp, and the way
