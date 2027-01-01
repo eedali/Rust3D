@@ -1286,7 +1286,16 @@ impl View3d {
 			..Default::default()
 		};
 		super::brush::look(cx, &mut l);
-		let half = vp.lens.tan * if vp.ortho() { 1.0 } else { self.o.orbit.distance.max(1e-4) };
+		let half = vp.lens.tan * if vp.ortho() {
+			1.0
+		} else if self.o.camera {
+			// how far the free view is from its middle says nothing here: to the ground, at most to the middle of the world
+			let (p, f) = (vp.lens.position(), vp.forward());
+			let ground = -p.z / f.z;
+			if ground > 0.0 { ground.min(p.length()) } else { p.length() }.max(1e-4)
+		} else {
+			self.o.orbit.distance.max(1e-4)
+		};
 		l.grid = if o.overlays && o.grid && !o.camera || o.overlays && o.grid && o.shading != Shading::Rendered { r3d_render::studio::grid_size(half) } else { 0.0 };
 		if vp.ortho() {
 			let f = vp.forward().abs();
@@ -1297,7 +1306,6 @@ impl View3d {
 	fn picture(&mut self, cx: &mut Cx, ui: &Ui, vp: &Vp, s: &EvalScene, sight: bool) {
 		let size = ((vp.rect.width() * vp.ppp).round().max(1.0) as u32, (vp.rect.height() * vp.ppp).round().max(1.0) as u32);
 		let look = self.look_of(cx, vp);
-		let unit = vp.lens.tan * if vp.ortho() { 0.2 } else { self.o.orbit.distance * 0.2 };
 		let c = |v: Vec3| r3d_render::view::rgba((v.x * 255.0) as u8, (v.y * 255.0) as u8, (v.z * 255.0) as u8, 255);
 		let mut o = Overlay::default();
 		let none = FxHashSet::default();
@@ -1306,7 +1314,7 @@ impl View3d {
 		}
 		if self.o.overlays {
 			let through = if self.o.camera { self.camera(cx) } else { Id::NONE };
-			marks::draw(&marks::Marks { scene: s, view: vp.lens.matrix, hidden: &none, through, select: c(look.select), active: c(look.active), unit, origins: self.o.origins, parents: self.o.parents, cursor: self.o.cursor }, &mut o);
+			marks::draw(&marks::Marks { scene: s, lens: vp.lens, hidden: &none, through, select: c(look.select), active: c(look.active), origins: self.o.origins, parents: self.o.parents, cursor: self.o.cursor }, &mut o);
 			for f in MARKS.read().iter() {
 				f(cx, s, vp, &mut o);
 			}

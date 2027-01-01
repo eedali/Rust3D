@@ -221,7 +221,7 @@ impl NodeEditor {
 				});
 			}
 		});
-		if ctx.input(|i| i.pointer.any_pressed()) && r.is_some_and(|r| !ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| r.response.rect.expand(4.0).contains(p))) && !egui::Popup::is_any_open(ctx) {
+		if r.is_some_and(|r| crate::menus::left(ctx, r.response.rect)) {
 			close = true;
 		}
 		match pick {

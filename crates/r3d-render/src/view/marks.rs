@@ -1,21 +1,19 @@
 //! Shapes for things that have no surface: lights, cameras, empties, axes, the 3D cursor.
 use super::overlay::{Overlay, rgba};
 use glam::{Mat4, Vec3};
-use r3d_core::{AreaShape, Camera, CameraKind, DataKind, DisplayType, EmptyShape, Id, InstanceKind, LightKind, Object};
+use r3d_core::{AreaShape, Camera, CameraKind, DataKind, DisplayType, EmptyShape, Id, InstanceKind, Lens, LightKind, Object};
 use r3d_eval::EvalScene;
 use rustc_hash::FxHashSet;
 
 pub struct Marks<'a> {
 	pub scene: &'a EvalScene,
-	/// where the view stands: camera to world
-	pub view: Mat4,
+	/// how the view looks at it
+	pub lens: Lens,
 	pub hidden: &'a FxHashSet<Id<Object>>,
 	/// not shown, because the view looks through it
 	pub through: Id<Object>,
 	pub select: u32,
 	pub active: u32,
-	/// world size of about a hundred pixels at the middle of the view
-	pub unit: f32,
 	pub origins: bool,
 	pub parents: bool,
 	pub cursor: bool,
@@ -80,7 +78,7 @@ pub fn draw(k: &Marks, o: &mut Overlay) {
 	}
 	if k.cursor {
 		let c = doc.active_scene().cursor.location;
-		let r = k.unit * 0.11;
+		let r = k.unit(c) * 0.11;
 		o.front = true;
 		for i in 0..16 {
 			let a = |i: i32| (i as f32 / 16.0 * std::f32::consts::TAU).sin_cos();
@@ -95,14 +93,19 @@ pub fn draw(k: &Marks, o: &mut Overlay) {
 	o.front = false;
 }
 impl Marks<'_> {
+	/// A tenth of the width of the view at the depth of `p`: what is drawn with it looks the same size near and far.
+	fn unit(&self, p: Vec3) -> f32 {
+		let depth = if self.lens.kind == CameraKind::Orthographic { 1.0 } else { (p - self.lens.position()).dot(self.lens.forward()).max(1e-6) };
+		self.lens.tan * depth * 0.2
+	}
 	fn scene_facing(&self, c: Vec3, (s, k): (f32, f32), r: f32) -> Vec3 {
 		c + (self.right() * k + self.up() * s) * r
 	}
 	fn right(&self) -> Vec3 {
-		self.view.x_axis.truncate().normalize_or(Vec3::X)
+		self.lens.matrix.x_axis.truncate().normalize_or(Vec3::X)
 	}
 	fn up(&self) -> Vec3 {
-		self.view.y_axis.truncate().normalize_or(Vec3::Z)
+		self.lens.matrix.y_axis.truncate().normalize_or(Vec3::Z)
 	}
 }
 
@@ -149,7 +152,7 @@ fn empty(x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 fn speaker(k: &Marks, x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 	let Some(s) = x.data_id().and_then(|l| k.scene.doc.sounds.get(l)) else { return };
 	let at = m.w_axis.truncate();
-	let r = k.unit * 0.16;
+	let r = k.unit(at) * 0.16;
 	let q = |x: f32, y: f32| at + (k.right() * x + k.up() * y) * r;
 	// a box, a funnel, and waves when it is not silent
 	let l = [(-0.9, -0.32), (-0.4, -0.32), (0.1, -0.8), (0.1, 0.8), (-0.4, 0.32), (-0.9, 0.32)];
@@ -192,7 +195,8 @@ fn speaker(k: &Marks, x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 fn light(k: &Marks, x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 	let Some(l) = x.data_id().and_then(|l| k.scene.doc.lights.get(l)) else { return };
 	let at = m.w_axis.truncate();
-	let r = k.unit * 0.14;
+	let unit = k.unit(at);
+	let r = unit * 0.14;
 	let (rx, ry) = (k.right() * r, k.up() * r);
 	let dir = -m.z_axis.truncate().normalize_or(Vec3::Z);
 	o.circle(at, rx * 0.45, ry * 0.45, 14, c, 1.4);
@@ -204,7 +208,7 @@ fn light(k: &Marks, x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 				let d = rx * q + ry * s;
 				o.line(at + d * 0.75, at + d * 1.25, c, 1.4);
 			}
-			o.line(at, at + dir * k.unit * 1.4, c, 1.0);
+			o.line(at, at + dir * unit * 1.4, c, 1.0);
 		}
 		LightKind::Spot => {
 			let len = l.display_size.max(0.1) * 3.0;
@@ -224,7 +228,7 @@ fn light(k: &Marks, x: &Object, m: Mat4, c: u32, o: &mut Overlay) {
 			} else {
 				o.path(&[at - a - b, at + a - b, at + a + b, at - a + b], true, c, 1.3);
 			}
-			o.line(at, at + dir * k.unit * 0.6, c, 1.0);
+			o.line(at, at + dir * unit * 0.6, c, 1.0);
 		}
 	}
 }

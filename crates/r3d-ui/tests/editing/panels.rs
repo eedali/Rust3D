@@ -223,3 +223,60 @@ fn the_right_button_opens_a_menu_with_entries_in_every_mode() {
 	}
 	clean(&mut h);
 }
+/// A menu at the pointer stays while the mouse is pressed in a submenu beside it, and goes when it is pressed anywhere else.
+#[test]
+fn entries_of_submenus_can_be_clicked() {
+	let mut h = window();
+	run(&mut h, "file.new", json!({ "empty": true }));
+	let count = |h: &mut Headless| h.session().doc.objects.iter().count();
+	let p = h.view().unwrap();
+	for (i, (sub, entry, beside)) in [("Empty", "Arrows", "Single Arrow"), ("Mesh", "Torus", "Cylinder"), ("Light", "Spot", "Soft Box")].into_iter().enumerate() {
+		point(&mut h, p);
+		h.key("Shift+A");
+		h.frames(3);
+		let q = h.text(sub).unwrap_or_else(|| panic!("no {sub} in {:?}", h.written()));
+		point(&mut h, q);
+		h.frames(3);
+		assert!(h.click_text(entry), "no {entry} in {:?}", h.written());
+		assert_eq!(count(&mut h), i + 1, "{sub} > {entry}");
+		h.frames(3);
+		assert!(h.text(beside).is_none(), "the menu of {sub} is gone");
+	}
+	point(&mut h, p);
+	h.key("Shift+A");
+	h.frames(3);
+	let q = h.text("Empty").unwrap();
+	point(&mut h, q);
+	h.frames(3);
+	assert!(h.text("Single Arrow").is_some());
+	let r = h.view_rect().unwrap();
+	h.click(r.right() - 60.0, r.bottom() - 60.0);
+	h.frames(3);
+	assert!(h.text("Single Arrow").is_none() && h.text("Metaball").is_none(), "a click beside it closes the menu");
+	assert_eq!(count(&mut h), 3);
+	clean(&mut h);
+}
+/// How far away somebody had been before says nothing about what the camera sees: the 3D cursor, lights and the grid stay as they are.
+#[test]
+fn the_view_of_the_camera_does_not_depend_on_the_free_one() {
+	let seen = |n: f32| {
+		let mut h = window();
+		h.start_scene();
+		let p = h.view().unwrap();
+		point(&mut h, p);
+		h.wheel(n);
+		std::thread::sleep(std::time::Duration::from_millis(100));
+		h.frames(5);
+		h.key("Numpad0");
+		std::thread::sleep(std::time::Duration::from_millis(300));
+		h.frames(5);
+		clean(&mut h);
+		let r = h.view_rect().unwrap();
+		let (w, _, rgb) = h.picture().unwrap();
+		(r.top() as usize + 60..r.bottom() as usize - 60).flat_map(|y| rgb[(y * w + r.left() as usize + 60) * 3..(y * w + r.right() as usize - 60) * 3].to_vec()).collect::<Vec<u8>>()
+	};
+	let (a, b) = (seen(0.0), seen(-12.0));
+	assert_eq!(a.len(), b.len());
+	let other = a.iter().zip(&b).filter(|(a, b)| a.abs_diff(**b) > 24).count();
+	assert!(other < a.len() / 2000, "{other} of {} are different", a.len());
+}

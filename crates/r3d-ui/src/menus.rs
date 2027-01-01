@@ -668,10 +668,15 @@ pub fn popup(cx: &mut Cx, ctx: &Context) {
 		// the frame inside is not what an entry closes
 		keep = !ui.will_parent_close();
 	});
-	let outside = ctx.input(|i| i.pointer.any_pressed()) && r.is_some_and(|r| !ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| r.response.rect.expand(4.0).contains(p))) && !egui::Popup::is_any_open(ctx);
-	if !keep || outside || ctx.input(|i| i.key_pressed(Key::Escape)) || cx.popup.as_ref().is_some_and(|p| p.0 != path) {
+	if !keep || r.is_some_and(|r| left(ctx, r.response.rect)) || ctx.input(|i| i.key_pressed(Key::Escape)) || cx.popup.as_ref().is_some_and(|p| p.0 != path) {
 		cx.popup = None;
 	}
+}
+/// The mouse was pressed beside a menu at the pointer that covers `r`, and not in one of its submenus or the list of a box in it:
+/// they lie above everything else, and egui counts submenus nowhere.
+pub fn left(ctx: &Context, r: Rect) -> bool {
+	let Some(p) = ctx.input(|i| i.pointer.any_pressed().then(|| i.pointer.interact_pos())) else { return false };
+	!p.is_some_and(|p| r.expand(4.0).contains(p) || ctx.layer_id_at(p).is_some_and(|l| l.order == egui::Order::Foreground)) && !egui::Popup::is_any_open(ctx)
 }
 /// First line of a menu that opens at the pointer: what it is about.
 pub fn title(ui: &mut Ui, t: &str) {
