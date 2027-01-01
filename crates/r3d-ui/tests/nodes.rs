@@ -810,3 +810,20 @@ fn the_right_click_opens_a_menu() {
 	assert!(h.text("Make Group").is_none(), "the menu is gone");
 	fine(&mut h);
 }
+/// Without typing: the mouse goes from Shift+A to a category and to the node in it.
+#[test]
+fn nodes_can_be_chosen_with_the_mouse() {
+	let mut h = shader();
+	over(&mut h);
+	h.key("Shift+A");
+	h.frames(3);
+	let p = h.text("Texture").unwrap_or_else(|| panic!("no Texture in {:?}", h.written()));
+	h.point(p.x, p.y);
+	h.frames(3);
+	assert!(h.click_text("Brick Texture"), "no Brick Texture in {:?}", h.written());
+	let p = free(&h) + Vec2::new(100.0, 30.0);
+	h.click(p.x, p.y);
+	h.frames(2);
+	assert!(tree(&mut h, RUST).nodes.iter().any(|n| n.kind == "tex_brick"));
+	fine(&mut h);
+}

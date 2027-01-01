@@ -5,6 +5,22 @@ still change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- macOS: a .dmg to download, for Macs with a chip of Apple. It is a beta, as the one for Linux is, and both are part of the same
+  release as Windows from now on, so that programs which look for updates on GitHub find them (asked for by @mcolinp, and the way
+  to build it by @rr-rosendahl)
+
+### Changed
+- Bottle Glass of the material library is green glass on things one or two units across, where it was nearly black. It takes away light by
+  the distance the light goes through it; for something much smaller raise Absorption of its glass node
+
+### Fixed
+- A click on an entry of a submenu works in the menus that open at the pointer. Shift+A > Empty > Plain Axes and everything else in
+  a submenu there closed the menu and added nothing, in the 3D view and in the node editor; the menu bar and letters worked (reported
+  by @mcolinp)
+- The 3D cursor and the marks of lights and sounds have the same size on the screen wherever they are. They became huge in the view of the
+  camera after zooming far out, and so did the cells of the grid (reported by @mcolinp)
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

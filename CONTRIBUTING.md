@@ -69,8 +69,10 @@ panels. `r3d run addon.new '{"name": "my_tools"}'` writes one to start from; exa
    On Linux the same line makes .tar.gz and .deb, and .rpm, a package for Arch and an AppImage where `rpmbuild`, `makepkg` and
    `appimagetool` are there. A package runs on systems whose C library is as new as yours or newer: build on an old one, such as
    Ubuntu 22.04.
-   On macOS it makes a .dmg for the kind of processor it is built on. It is not signed with an account at Apple.
-4. Tag the commit `v<version>` and attach both files to a release on GitHub.
+   On macOS it makes a .dmg for the kind of processor it is built on. It is not signed with an account at Apple. Without a Mac, run the
+   workflow "macOS package" by hand (`gh workflow run macos-package.yml`) and fetch the .dmg from it (`gh run download`).
+4. Tag the commit `v<version>` and attach the files of all systems, each with its SHA-256, to one release on GitHub: what watches
+   releases to offer an update finds only the newest one that is not a pre-release.
 
 ## Licence of contributions
 

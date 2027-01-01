@@ -599,7 +599,7 @@ fn take(s: &mut Session, a: &Shot) -> Result<Picture> {
 	if on {
 		let c = |v: Vec3| view::rgba((v.x * 255.0) as u8, (v.y * 255.0) as u8, (v.z * 255.0) as u8, 255);
 		let through = if a.view == "camera" { r3d_eval::camera_at(&doc, time) } else { Id::NONE };
-		view::marks::draw(&Marks { scene: &scene, view: lens.matrix, hidden: &hidden, through, select: c(look.select), active: c(look.active), unit: lens.tan * if lens.kind == CameraKind::Orthographic { 0.2 } else { dist * 0.2 }, origins: true, parents: false, cursor: false }, &mut o);
+		view::marks::draw(&Marks { scene: &scene, lens, hidden: &hidden, through, select: c(look.select), active: c(look.active), origins: true, parents: false, cursor: false }, &mut o);
 	}
 	if st.draw.is_none() {
 		let d = Renderer::new(gpu)?;
